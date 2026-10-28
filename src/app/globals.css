@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+:root {
+  --notebook-bg: #fdfaf6;
+  --notebook-line: #cce5ff;
+  --notebook-margin: #ffcccc;
+  --ink-blue: #003366;
+}
+
+body {
+  background-color: var(--notebook-bg);
+  background-image: linear-gradient(var(--notebook-line) 1px, transparent 1px);
+  background-size: 100% 2rem;
+  color: var(--ink-blue);
+  font-family: system-ui, sans-serif;
+}
