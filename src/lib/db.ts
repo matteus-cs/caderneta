@@ -16,9 +16,13 @@ const db = new DatabaseSync(DB_PATH);
 // Enable foreign keys
 db.exec('PRAGMA foreign_keys = ON;');
 
-// Initialize schema if needed
+// Initialize schema if needed (using IF NOT EXISTS or try/catch)
 const schema = fs.readFileSync(path.join(process.cwd(), 'src/lib/schema.sql'), 'utf-8');
-db.exec(schema);
+// Replace CREATE TABLE with CREATE TABLE IF NOT EXISTS for robust building
+const safeSchema = schema
+  .replace(/CREATE TABLE /g, 'CREATE TABLE IF NOT EXISTS ')
+  .replace(/CREATE INDEX /g, 'CREATE INDEX IF NOT EXISTS ');
+db.exec(safeSchema);
 
 export default db;
 
