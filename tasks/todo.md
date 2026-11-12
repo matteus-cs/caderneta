@@ -24,7 +24,7 @@
 
 ## Phase 3: Server Actions & UI Slices
 - [x] Task 8: Implement Core UI Components (SVG Icons, Masked Money Input, Copy Link)
-- [ ] Task 9: Implement Server Actions and Form Validations
+- [x] Task 9: Implement Server Actions and Form Validations
 - [ ] Task 10: Implement Dashboard View (`/`)
 - [ ] Task 11: Implement Client Detail Page (`/clientes/[id]`)
 - [ ] Task 12: Implement Public Readonly Client View (`/c/[token]`)
