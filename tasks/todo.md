@@ -13,7 +13,7 @@
 
 ## Phase 2: Ledger Domain Logic (Purchases, Payments, FIFO Allocation)
 - [x] Task 5: Implement Purchase Domain Logic with Credit Limit Override
-- [ ] Task 6: Implement Payment Domain Logic with FIFO Allocation
+- [x] Task 6: Implement Payment Domain Logic with FIFO Allocation
 - [ ] Task 7: Implement Dashboard Queries, Sorting, and Search Logic
 
 ### Checkpoint 2: Core Domain Logic Complete

@@ -9,6 +9,12 @@ export interface AddPurchaseParams {
   purchasedOn?: string;
 }
 
+export interface AddPaymentParams {
+  clientId: number;
+  amountCents: number;
+  paidOn?: string;
+}
+
 export function createClient(name: string, phone: string, creditLimitCents: number) {
   const insert = db.prepare(
     'INSERT INTO clients (name, phone, credit_limit_cents, public_token) VALUES (?, ?, ?, lower(hex(randomblob(16))))'
@@ -74,6 +80,85 @@ export function addPurchase(params: AddPurchaseParams) {
       purchased_on: string;
       due_on: string;
       limit_override: number;
+      created_at: string;
+    };
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
+}
+
+export function addPayment(params: AddPaymentParams) {
+  const { clientId, amountCents, paidOn } = params;
+
+  if (!amountCents || amountCents <= 0) {
+    throw new Error('Valor deve ser maior que zero');
+  }
+
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const client = db.prepare('SELECT id FROM clients WHERE id = ?').get(clientId);
+
+    if (!client) {
+      throw new Error('Cliente não encontrado');
+    }
+
+    const purchasesRow = db.prepare('SELECT COALESCE(SUM(amount_cents), 0) AS total FROM purchases WHERE client_id = ?').get(clientId) as { total: number };
+    const paymentsRow = db.prepare('SELECT COALESCE(SUM(amount_cents), 0) AS total FROM payments WHERE client_id = ?').get(clientId) as { total: number };
+
+    const currentBalance = purchasesRow.total - paymentsRow.total;
+
+    if (amountCents > currentBalance) {
+      throw new Error('Valor do pagamento excede o saldo devedor');
+    }
+
+    const pDate = paidOn || getToday();
+
+    const paymentResult = db.prepare(
+      'INSERT INTO payments (client_id, amount_cents, paid_on) VALUES (?, ?, ?)'
+    ).run(clientId, amountCents, pDate);
+
+    const paymentId = Number(paymentResult.lastInsertRowid);
+
+    const openPurchases = db.prepare(`
+      SELECT 
+        p.id,
+        p.amount_cents,
+        COALESCE(SUM(pa.amount_cents), 0) AS total_allocated
+      FROM purchases p
+      LEFT JOIN payment_allocations pa ON p.id = pa.purchase_id
+      WHERE p.client_id = ?
+      GROUP BY p.id
+      HAVING p.amount_cents > total_allocated
+      ORDER BY p.purchased_on ASC, p.created_at ASC, p.id ASC
+    `).all(clientId) as Array<{
+      id: number;
+      amount_cents: number;
+      total_allocated: number;
+    }>;
+
+    let remainingPayment = amountCents;
+
+    for (const pur of openPurchases) {
+      if (remainingPayment <= 0) break;
+      const remainingPurchase = pur.amount_cents - pur.total_allocated;
+      const allocAmount = Math.min(remainingPayment, remainingPurchase);
+
+      db.prepare(
+        'INSERT INTO payment_allocations (payment_id, purchase_id, amount_cents) VALUES (?, ?, ?)'
+      ).run(paymentId, pur.id, allocAmount);
+
+      remainingPayment -= allocAmount;
+    }
+
+    const payment = db.prepare('SELECT * FROM payments WHERE id = ?').get(paymentId);
+    db.exec('COMMIT');
+
+    return payment as {
+      id: number;
+      client_id: number;
+      amount_cents: number;
+      paid_on: string;
       created_at: string;
     };
   } catch (error) {
