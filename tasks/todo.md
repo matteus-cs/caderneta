@@ -1,20 +1,18 @@
 # Task Checklist: Caderneta
 
 ## Phase 1: Environment Setup & Core Foundations
-- [ ] Task 1: Initialize Project Configuration and Base Styling
-- [ ] Task 2: Implement Money and Date Domain Utilities
-- [ ] Task 3: Implement Database Schema and SQLite Database Connection
-- [ ] Task 4: Implement Client Domain Model & Seed Script
-
-### Checkpoint 1: Foundation Verification
-- [ ] Unit tests pass cleanly for money, dates, db, and client logic (`npm test`)
-- [ ] Seed script executes without error (`npm run seed`)
-- [ ] Types verify cleanly (`npx tsc --noEmit`)
+- [x] Task 1: Initialize Project Configuration and Base Styling
+- [x] Task 2: Implement Money and Date Domain Utilities
+- [x] Task 3: Implement Database Schema and SQLite Database Connection
+- [x] Task 4: Implement Client Domain Model & Seed Script
+- [x] Unit tests pass cleanly for money, dates, db, and client logic (`npm test`)
+- [x] Seed script executes without error (`npm run seed`)
+- [x] Types verify cleanly (`npx tsc --noEmit`)
 
 ---
 
 ## Phase 2: Ledger Domain Logic (Purchases, Payments, FIFO Allocation)
-- [ ] Task 5: Implement Purchase Domain Logic with Credit Limit Override
+- [x] Task 5: Implement Purchase Domain Logic with Credit Limit Override
 - [ ] Task 6: Implement Payment Domain Logic with FIFO Allocation
 - [ ] Task 7: Implement Dashboard Queries, Sorting, and Search Logic
 
