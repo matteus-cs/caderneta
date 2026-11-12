@@ -27,7 +27,7 @@
 - [x] Task 9: Implement Server Actions and Form Validations
 - [x] Task 10: Implement Dashboard View (`/`)
 - [ ] Task 11: Implement Client Detail Page (`/clientes/[id]`)
-- [ ] Task 12: Implement Public Readonly Client View (`/c/[token]`)
+- [x] Task 12: Implement Public Readonly Client View (`/c/[token]`)
 
 ### Checkpoint 3: End-to-End Application Flow
 - [ ] Full application flow tested manually in browser
