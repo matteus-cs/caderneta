@@ -1,0 +1,191 @@
+import React from 'react';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import db from '@/lib/db';
+import { getClientWithStats } from '@/lib/ledger';
+import { formatBRL } from '@/lib/money';
+import { 
+  IconArrowLeft, 
+  IconPhone, 
+  IconShoppingBag, 
+  IconDollarSign 
+} from '@/components/icons';
+import { StatusBadgeOverdue, StatusBadgeAboveLimit, StatusBadgeSettled } from '@/components/badges';
+import { CopyButton } from '@/components/copy-button';
+import { PurchaseForm } from '@/components/purchase-form';
+import { PaymentForm } from '@/components/payment-form';
+import { ClientHistory } from '@/components/client-history';
+import { EditClientModal } from '@/components/edit-client-modal';
+import { addPurchaseAction, addPaymentAction, updateClientAction } from '@/actions/ledger';
+
+interface ClientDetailPageProps {
+  params: Promise<{ id: string }>;
+}
+
+export default async function ClientDetailPage({ params }: ClientDetailPageProps) {
+  const resolvedParams = await params;
+  const clientId = parseInt(resolvedParams.id, 10);
+
+  if (isNaN(clientId)) {
+    notFound();
+  }
+
+  const clientStats = getClientWithStats(clientId);
+  if (!clientStats) {
+    notFound();
+  }
+
+  // Fetch payments with allocations
+  const payments = db.prepare(`
+    SELECT * FROM payments WHERE client_id = ? ORDER BY paid_on DESC, created_at DESC, id DESC
+  `).all(clientId) as Array<{
+    id: number;
+    client_id: number;
+    amount_cents: number;
+    paid_on: string;
+    created_at: string;
+  }>;
+
+  const paymentsWithAllocations = payments.map(py => {
+    const allocations = db.prepare(`
+      SELECT 
+        pa.purchase_id,
+        pa.amount_cents,
+        p.description AS purchase_description
+      FROM payment_allocations pa
+      JOIN purchases p ON pa.purchase_id = p.id
+      WHERE pa.payment_id = ?
+    `).all(py.id) as Array<{
+      purchase_id: number;
+      amount_cents: number;
+      purchase_description: string;
+    }>;
+
+    return {
+      ...py,
+      allocations,
+    };
+  });
+
+  // Generate public link URL base
+  // In server components, headers() can be used or fallback to relative/client-side copy
+  const publicToken = clientStats.public_token;
+  const publicUrlPath = `/c/${publicToken}`;
+
+  // WhatsApp link format: https://wa.me/55...
+  const cleanPhone = clientStats.phone.replace(/\D/g, '');
+  const whatsappNumber = cleanPhone.startsWith('55') ? cleanPhone : `55${cleanPhone}`;
+  
+  const publicLinkFull = typeof window !== 'undefined' 
+    ? `${window.location.origin}${publicUrlPath}`
+    : `https://caderneta.app${publicUrlPath}`; // Will be resolved dynamically on client or standard fallback
+
+  const whatsappMessage = encodeURIComponent(
+    `Olá ${clientStats.name}! Aqui está o link para ver o extrato atualizado da sua caderneta no mercadinho: ${publicLinkFull}`
+  );
+  const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`;
+
+  return (
+    <div className="min-h-screen pb-16">
+      {/* Top Navigation / Header */}
+      <header className="border-b-2 border-[var(--notebook-line)] bg-white/50 backdrop-blur-sm sticky top-0 z-10">
+        <div className="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-[var(--ink-blue)] transition-colors"
+          >
+            <IconArrowLeft className="w-4 h-4" />
+            <span>Voltar ao Início</span>
+          </Link>
+
+          <div className="flex items-center gap-2 flex-wrap justify-end">
+            <CopyButton textToCopy={publicLinkFull} label="Copiar link" />
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-md bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-2xs"
+            >
+              <span>💬</span>
+              <span>WhatsApp</span>
+            </a>
+            <EditClientModal client={clientStats} action={updateClientAction} />
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-5xl mx-auto px-4 py-6 space-y-8">
+        {/* Client Profile Header Card */}
+        <div className="bg-white rounded-xl border border-[var(--notebook-line)] p-6 shadow-xs space-y-4">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <div className="w-14 h-14 rounded-full bg-blue-100 text-[var(--ink-blue)] flex items-center justify-center font-bold text-2xl shrink-0">
+                {clientStats.name.charAt(0).toUpperCase()}
+              </div>
+              <div className="space-y-1">
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <h1 className="text-2xl font-bold text-[var(--ink-blue)] tracking-tight">
+                    {clientStats.name}
+                  </h1>
+                  {clientStats.isOverdue && (
+                    <StatusBadgeOverdue days={clientStats.daysOverdue} />
+                  )}
+                  {clientStats.isAboveLimit && !clientStats.isOverdue && (
+                    <StatusBadgeAboveLimit />
+                  )}
+                  {!clientStats.isOverdue && !clientStats.isAboveLimit && clientStats.balanceCents === 0 && (
+                    <StatusBadgeSettled />
+                  )}
+                </div>
+                <div className="flex items-center gap-4 text-xs text-gray-500">
+                  <span className="flex items-center gap-1">
+                    <IconPhone className="w-3.5 h-3.5 text-gray-400" />
+                    <span>{clientStats.phone}</span>
+                  </span>
+                  <span>Cliente desde {clientStats.created_at?.split(' ')[0].split('-').reverse().join('/')}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-6 w-full sm:w-auto justify-between sm:justify-end border-t sm:border-t-0 pt-4 sm:pt-0 border-gray-100">
+              <div className="text-left sm:text-right">
+                <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Limite de Crédito</p>
+                <p className="text-lg font-semibold text-gray-700 font-mono tabular-nums">
+                  {formatBRL(clientStats.credit_limit_cents)}
+                </p>
+              </div>
+
+              <div className="text-right">
+                <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Saldo Devedor</p>
+                <p className={`text-2xl font-bold font-mono tabular-nums ${clientStats.balanceCents > 0 ? 'text-[var(--ink-blue)]' : 'text-gray-400'}`}>
+                  {formatBRL(clientStats.balanceCents)}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Action Forms Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <PurchaseForm
+            clientId={clientStats.id}
+            creditLimitCents={clientStats.credit_limit_cents}
+            currentBalanceCents={clientStats.balanceCents}
+            action={addPurchaseAction}
+          />
+          <PaymentForm
+            clientId={clientStats.id}
+            currentBalanceCents={clientStats.balanceCents}
+            action={addPaymentAction}
+          />
+        </div>
+
+        {/* History Timeline */}
+        <ClientHistory
+          purchases={clientStats.purchases}
+          payments={paymentsWithAllocations}
+        />
+      </main>
+    </div>
+  );
+}
