@@ -14,11 +14,11 @@
 ## Phase 2: Ledger Domain Logic (Purchases, Payments, FIFO Allocation)
 - [x] Task 5: Implement Purchase Domain Logic with Credit Limit Override
 - [x] Task 6: Implement Payment Domain Logic with FIFO Allocation
-- [ ] Task 7: Implement Dashboard Queries, Sorting, and Search Logic
+- [x] Task 7: Implement Dashboard Queries, Sorting, and Search Logic
 
 ### Checkpoint 2: Core Domain Logic Complete
-- [ ] All mandatory business rules tested in Vitest (FIFO allocation, partial payments, credit limits, over-limit overrides, overdue calculation, dashboard totals)
-- [ ] `npm test` passes 100%
+- [x] All mandatory business rules tested in Vitest (FIFO allocation, partial payments, credit limits, over-limit overrides, overdue calculation, dashboard totals)
+- [x] `npm test` passes 100%
 
 ---
 

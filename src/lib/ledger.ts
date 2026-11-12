@@ -1,5 +1,5 @@
 import db from './db';
-import { getToday, getDueDate } from './dates';
+import { getToday, getDueDate, getOverdueDays } from './dates';
 
 export interface AddPurchaseParams {
   clientId: number;
@@ -13,6 +13,13 @@ export interface AddPaymentParams {
   clientId: number;
   amountCents: number;
   paidOn?: string;
+}
+
+function normalizeString(str: string): string {
+  return str
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
 }
 
 export function createClient(name: string, phone: string, creditLimitCents: number) {
@@ -31,6 +38,71 @@ export function updateClient(id: number, name: string, phone: string, creditLimi
 
 export function getClient(id: number) {
   return db.prepare('SELECT * FROM clients WHERE id = ?').get(id);
+}
+
+export function getClientWithStats(clientId: number) {
+  const client = getClient(clientId);
+  if (!client) return null;
+
+  const today = getToday();
+
+  const purchases = db.prepare(`
+    SELECT 
+      p.*,
+      COALESCE(SUM(pa.amount_cents), 0) AS allocated_cents
+    FROM purchases p
+    LEFT JOIN payment_allocations pa ON p.id = pa.purchase_id
+    WHERE p.client_id = ?
+    GROUP BY p.id
+    ORDER BY p.purchased_on ASC, p.created_at ASC, p.id ASC
+  `).all(clientId) as Array<{
+    id: number;
+    client_id: number;
+    description: string;
+    amount_cents: number;
+    purchased_on: string;
+    due_on: string;
+    limit_override: number;
+    created_at: string;
+    allocated_cents: number;
+  }>;
+
+  let balanceCents = 0;
+  let overdueCents = 0;
+  let oldestUnpaidPurchasedOn: string | null = null;
+  let oldestOverdueDueOn: string | null = null;
+
+  for (const p of purchases) {
+    const remaining = p.amount_cents - p.allocated_cents;
+    if (remaining > 0) {
+      balanceCents += remaining;
+      if (!oldestUnpaidPurchasedOn) {
+        oldestUnpaidPurchasedOn = p.purchased_on;
+      }
+      if (p.due_on < today) {
+        overdueCents += remaining;
+        if (!oldestOverdueDueOn || p.due_on < oldestOverdueDueOn) {
+          oldestOverdueDueOn = p.due_on;
+        }
+      }
+    }
+  }
+
+  const clientRecord = client as { credit_limit_cents: number };
+  const isAboveLimit = balanceCents > clientRecord.credit_limit_cents;
+  const isOverdue = overdueCents > 0;
+  const daysOverdue = oldestOverdueDueOn ? getOverdueDays(oldestOverdueDueOn, today) : 0;
+
+  return {
+    ...(client as any),
+    balanceCents,
+    overdueCents,
+    isAboveLimit,
+    isOverdue,
+    daysOverdue,
+    oldestUnpaidPurchasedOn,
+    purchases,
+  };
 }
 
 export function addPurchase(params: AddPurchaseParams) {
@@ -165,4 +237,63 @@ export function addPayment(params: AddPaymentParams) {
     db.exec('ROLLBACK');
     throw error;
   }
+}
+
+export function getDashboardStats() {
+  const clients = db.prepare('SELECT id FROM clients').all() as Array<{ id: number }>;
+  let totalDebtCents = 0;
+  let totalOverdueCents = 0;
+  let overdueClientsCount = 0;
+
+  for (const c of clients) {
+    const stats = getClientWithStats(c.id);
+    if (stats) {
+      totalDebtCents += stats.balanceCents;
+      if (stats.overdueCents > 0) {
+        totalOverdueCents += stats.overdueCents;
+        overdueClientsCount += 1;
+      }
+    }
+  }
+
+  return {
+    totalDebtCents,
+    totalOverdueCents,
+    overdueClientsCount,
+  };
+}
+
+export function listClients(search?: string) {
+  const clients = db.prepare('SELECT id FROM clients').all() as Array<{ id: number }>;
+  const clientStats = clients.map(c => getClientWithStats(c.id)).filter(Boolean) as Array<any>;
+
+  let filtered = clientStats;
+  if (search && search.trim()) {
+    const q = normalizeString(search.trim());
+    filtered = clientStats.filter(c => {
+      const normName = normalizeString(c.name);
+      const normPhone = normalizeString(c.phone);
+      return normName.includes(q) || normPhone.includes(q);
+    });
+  }
+
+  filtered.sort((a, b) => {
+    const aHasDebt = a.balanceCents > 0;
+    const bHasDebt = b.balanceCents > 0;
+
+    if (aHasDebt && !bHasDebt) return -1;
+    if (!aHasDebt && bHasDebt) return 1;
+
+    if (aHasDebt && bHasDebt) {
+      if (a.oldestUnpaidPurchasedOn && b.oldestUnpaidPurchasedOn) {
+        if (a.oldestUnpaidPurchasedOn !== b.oldestUnpaidPurchasedOn) {
+          return a.oldestUnpaidPurchasedOn.localeCompare(b.oldestUnpaidPurchasedOn);
+        }
+      }
+    }
+
+    return a.name.localeCompare(b.name, 'pt-BR');
+  });
+
+  return filtered;
 }

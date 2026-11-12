@@ -1,6 +1,6 @@
 import { expect, test, describe, beforeEach } from 'vitest';
 import db from './db';
-import { createClient, addPurchase, addPayment } from './ledger';
+import { createClient, addPurchase, addPayment, getDashboardStats, listClients } from './ledger';
 
 describe('addPurchase', () => {
   let clientId: number;
@@ -149,5 +149,76 @@ describe('addPayment', () => {
     expect(() => {
       addPayment({ clientId: 999999, amountCents: 1000 });
     }).toThrow('Cliente não encontrado');
+  });
+});
+
+describe('Dashboard and Client Queries', () => {
+  beforeEach(() => {
+    db.exec('DELETE FROM payment_allocations');
+    db.exec('DELETE FROM payments');
+    db.exec('DELETE FROM purchases');
+    db.exec('DELETE FROM clients');
+  });
+
+  test('calculates dashboard stats correctly', () => {
+    createClient('A', '111', 10000);
+    createClient('B', '222', 10000);
+    const c1 = db.prepare("SELECT id FROM clients WHERE name = 'A'").get() as { id: number };
+    const c2 = db.prepare("SELECT id FROM clients WHERE name = 'B'").get() as { id: number };
+
+    // Today is simulated by what getToday() returns. 
+    // In dates.ts it uses real Date. 
+    // For testing, we might want to control it or just use relative dates.
+    
+    // c1: 1000 cents purchase, not overdue
+    addPurchase({ clientId: c1.id, description: 'P1', amountCents: 1000 });
+    
+    // c2: 2000 cents purchase, overdue (using a date far in the past)
+    addPurchase({ 
+      clientId: c2.id, 
+      description: 'P2', 
+      amountCents: 2000, 
+      purchasedOn: '2020-01-01' // Definitely overdue
+    });
+
+    const stats = getDashboardStats();
+    expect(stats.totalDebtCents).toBe(3000);
+    expect(stats.totalOverdueCents).toBe(2000);
+    expect(stats.overdueClientsCount).toBe(1);
+  });
+
+  test('sorts clients by oldest unpaid purchase, putting clients without debt last', () => {
+    createClient('Sem Dívida', '111', 10000);
+    createClient('Mais Antigo', '222', 10000);
+    createClient('Mais Recente', '333', 10000);
+
+    const cNoDebt = db.prepare("SELECT id FROM clients WHERE name = 'Sem Dívida'").get() as { id: number };
+    const cOld = db.prepare("SELECT id FROM clients WHERE name = 'Mais Antigo'").get() as { id: number };
+    const cNew = db.prepare("SELECT id FROM clients WHERE name = 'Mais Recente'").get() as { id: number };
+
+    addPurchase({ clientId: cNew.id, description: 'New', amountCents: 1000, purchasedOn: '2026-05-10' });
+    addPurchase({ clientId: cOld.id, description: 'Old', amountCents: 1000, purchasedOn: '2026-05-01' });
+
+    const clients = listClients();
+    expect(clients).toHaveLength(3);
+    expect(clients[0].name).toBe('Mais Antigo');
+    expect(clients[1].name).toBe('Mais Recente');
+    expect(clients[2].name).toBe('Sem Dívida');
+  });
+
+  test('filters clients by name or phone ignoring case and accents', () => {
+    createClient('José da Silva', '11988887777', 10000);
+    createClient('Maria Oliveira', '11977776666', 10000);
+
+    const resultsName = listClients('jose');
+    expect(resultsName).toHaveLength(1);
+    expect(resultsName[0].name).toBe('José da Silva');
+
+    const resultsAccent = listClients('José');
+    expect(resultsAccent).toHaveLength(1);
+
+    const resultsPhone = listClients('8888');
+    expect(resultsPhone).toHaveLength(1);
+    expect(resultsPhone[0].name).toBe('José da Silva');
   });
 });
