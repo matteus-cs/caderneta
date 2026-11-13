@@ -91,16 +91,16 @@ export default async function ClientDetailPage({ params }: ClientDetailPageProps
     <div className="min-h-screen pb-16">
       {/* Top Navigation / Header */}
       <header className="border-b-2 border-[var(--notebook-line)] bg-white/50 backdrop-blur-sm sticky top-0 z-10">
-        <div className="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
+        <div className="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-[var(--ink-blue)] transition-colors"
+            className="inline-flex min-h-11 items-center gap-2 rounded-md border border-[var(--notebook-line)] bg-white px-4 py-2 text-sm font-semibold text-[var(--ink-blue)] shadow-2xs transition-colors hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink-blue)]"
           >
             <IconArrowLeft className="w-4 h-4" />
             <span>Voltar ao Início</span>
           </Link>
 
-          <div className="flex items-center gap-2 flex-wrap justify-end">
+          <div className="flex w-full sm:w-auto items-center gap-2 flex-wrap justify-start sm:justify-end">
             <CopyButton textToCopy={publicLinkFull} label="Copiar link" />
             <a
               href={whatsappUrl}
@@ -139,7 +139,7 @@ export default async function ClientDetailPage({ params }: ClientDetailPageProps
                     <StatusBadgeSettled />
                   )}
                 </div>
-                <div className="flex items-center gap-4 text-xs text-gray-500">
+                <div className="flex items-center gap-4 text-xs md:text-sm text-gray-500">
                   <span className="flex items-center gap-1">
                     <IconPhone className="w-3.5 h-3.5 text-gray-400" />
                     <span>{clientStats.phone}</span>
@@ -151,14 +151,14 @@ export default async function ClientDetailPage({ params }: ClientDetailPageProps
 
             <div className="flex items-center gap-6 w-full sm:w-auto justify-between sm:justify-end border-t sm:border-t-0 pt-4 sm:pt-0 border-gray-100">
               <div className="text-left sm:text-right">
-                <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Limite de Crédito</p>
+                <p className="text-xs md:text-sm font-medium text-gray-500 uppercase tracking-wider">Limite de Crédito</p>
                 <p className="text-lg font-semibold text-gray-700 font-mono tabular-nums">
                   {formatBRL(clientStats.credit_limit_cents)}
                 </p>
               </div>
 
               <div className="text-right">
-                <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Saldo Devedor</p>
+                <p className="text-xs md:text-sm font-medium text-gray-500 uppercase tracking-wider">Saldo Devedor</p>
                 <p className={`text-2xl font-bold font-mono tabular-nums ${clientStats.balanceCents > 0 ? 'text-[var(--ink-blue)]' : 'text-gray-400'}`}>
                   {formatBRL(clientStats.balanceCents)}
                 </p>

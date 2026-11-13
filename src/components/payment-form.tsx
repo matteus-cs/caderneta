@@ -60,14 +60,14 @@ export function PaymentForm({ clientId, currentBalanceCents, action }: PaymentFo
       </h3>
 
       {error && (
-        <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-lg">
+        <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs md:text-sm rounded-lg">
           {error}
         </div>
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-medium text-gray-700 mb-1">Valor do Pagamento (R$)</label>
+          <label className="block text-xs md:text-sm font-medium text-gray-700 mb-1">Valor do Pagamento (R$)</label>
           <input
             type="text"
             inputMode="numeric"
@@ -77,13 +77,13 @@ export function PaymentForm({ clientId, currentBalanceCents, action }: PaymentFo
             placeholder="R$ 0,00"
             className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-600"
           />
-          <p className="text-[10px] text-gray-500 mt-1">
+          <p className="text-[10px] md:text-xs text-gray-500 mt-1">
             Saldo devedor total: <span className="font-semibold">{formatBRL(currentBalanceCents)}</span>
           </p>
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-gray-700 mb-1">Data do Pagamento</label>
+          <label className="block text-xs md:text-sm font-medium text-gray-700 mb-1">Data do Pagamento</label>
           <input
             type="date"
             value={paidOn}

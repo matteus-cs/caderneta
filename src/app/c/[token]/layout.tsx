@@ -17,7 +17,7 @@ export default function PublicClientLayout({
       <div className="flex-1">
         {children}
       </div>
-      <footer className="py-6 text-center text-xs text-gray-500 border-t border-[var(--notebook-line)] bg-white/50">
+      <footer className="py-6 text-center text-xs md:text-sm text-gray-500 border-t border-[var(--notebook-line)] bg-white/50">
         Caderneta do mercadinho
       </footer>
     </div>

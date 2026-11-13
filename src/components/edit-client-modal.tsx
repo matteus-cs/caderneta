@@ -118,14 +118,14 @@ export function EditClientModal({ client, action }: EditClientModalProps) {
             {/* Scrollable Body */}
             <div className="p-6 min-h-0 overflow-y-auto overscroll-contain space-y-4 flex-1">
               {error && (
-                <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-lg">
+                <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs md:text-sm rounded-lg">
                   {error}
                 </div>
               )}
 
               <form id="edit-client-form" onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Nome Completo</label>
+                  <label className="block text-xs md:text-sm font-medium text-gray-700 mb-1">Nome Completo</label>
                   <input
                     type="text"
                     required
@@ -136,7 +136,7 @@ export function EditClientModal({ client, action }: EditClientModalProps) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Telefone / WhatsApp</label>
+                  <label className="block text-xs md:text-sm font-medium text-gray-700 mb-1">Telefone / WhatsApp</label>
                   <input
                     type="text"
                     required
@@ -147,7 +147,7 @@ export function EditClientModal({ client, action }: EditClientModalProps) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-gray-700 mb-1">Limite de Crédito (R$)</label>
+                  <label className="block text-xs md:text-sm font-medium text-gray-700 mb-1">Limite de Crédito (R$)</label>
                   <CentsInput
                     value={creditLimitCents}
                     onChange={setCreditLimitCents}

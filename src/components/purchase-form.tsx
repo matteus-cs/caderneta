@@ -75,14 +75,14 @@ export function PurchaseForm({ clientId, creditLimitCents, currentBalanceCents, 
       </h3>
 
       {error && (
-        <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-lg">
+        <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs md:text-sm rounded-lg">
           {error}
         </div>
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-medium text-gray-700 mb-1">Descrição dos Produtos</label>
+          <label className="block text-xs md:text-sm font-medium text-gray-700 mb-1">Descrição dos Produtos</label>
           <input
             type="text"
             required
@@ -94,7 +94,7 @@ export function PurchaseForm({ clientId, creditLimitCents, currentBalanceCents, 
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-gray-700 mb-1">Valor (R$)</label>
+          <label className="block text-xs md:text-sm font-medium text-gray-700 mb-1">Valor (R$)</label>
           <input
             type="text"
             inputMode="numeric"
@@ -109,7 +109,7 @@ export function PurchaseForm({ clientId, creditLimitCents, currentBalanceCents, 
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-medium text-gray-700 mb-1">Data da Compra</label>
+          <label className="block text-xs md:text-sm font-medium text-gray-700 mb-1">Data da Compra</label>
           <input
             type="date"
             value={purchasedOn}
@@ -119,10 +119,10 @@ export function PurchaseForm({ clientId, creditLimitCents, currentBalanceCents, 
         </div>
 
         <div className="flex flex-col justify-end">
-          <div className="text-xs text-gray-500 mb-1">
+          <div className="text-xs md:text-sm text-gray-500 mb-1">
             Novo saldo resultante: <span className="font-mono font-semibold text-[var(--ink-blue)]">{formatBRL(newBalance)}</span>
           </div>
-          <div className="text-xs text-gray-500">
+          <div className="text-xs md:text-sm text-gray-500">
             Limite: <span className="font-mono">{formatBRL(creditLimitCents)}</span>
           </div>
         </div>
@@ -130,11 +130,11 @@ export function PurchaseForm({ clientId, creditLimitCents, currentBalanceCents, 
 
       {isExceeding && (
         <div className="p-3.5 bg-amber-50 border border-amber-300 rounded-lg space-y-2">
-          <div className="flex items-center gap-2 text-amber-800 text-xs font-semibold">
+          <div className="flex items-center gap-2 text-amber-800 text-xs md:text-sm font-semibold">
             <IconAlertTriangle className="w-4 h-4 shrink-0" />
             <span>Atenção: Esta compra fará o saldo do cliente ultrapassar o limite de crédito ({formatBRL(creditLimitCents)}).</span>
           </div>
-          <label className="flex items-center gap-2 text-xs text-amber-900 font-medium cursor-pointer pt-1">
+          <label className="flex items-center gap-2 text-xs md:text-sm text-amber-900 font-medium cursor-pointer pt-1">
             <input
               type="checkbox"
               checked={limitOverride}

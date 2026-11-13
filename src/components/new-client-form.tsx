@@ -15,7 +15,7 @@ export function NewClientForm({ action }: NewClientFormProps) {
       <input type="hidden" name="creditLimitCents" value={creditLimitCents} />
 
       <div>
-        <label htmlFor="name" className="block text-xs font-medium text-gray-700 mb-1">Nome Completo</label>
+        <label htmlFor="name" className="block text-xs md:text-sm font-medium text-gray-700 mb-1">Nome Completo</label>
         <input
           id="name"
           name="name"
@@ -29,7 +29,7 @@ export function NewClientForm({ action }: NewClientFormProps) {
       </div>
 
       <div>
-        <label htmlFor="phone" className="block text-xs font-medium text-gray-700 mb-1">Telefone / WhatsApp</label>
+        <label htmlFor="phone" className="block text-xs md:text-sm font-medium text-gray-700 mb-1">Telefone / WhatsApp</label>
         <input
           id="phone"
           name="phone"
@@ -41,7 +41,7 @@ export function NewClientForm({ action }: NewClientFormProps) {
       </div>
 
       <div>
-        <label htmlFor="creditLimitCents" className="block text-xs font-medium text-gray-700 mb-1">Limite de Crédito (R$)</label>
+        <label htmlFor="creditLimitCents" className="block text-xs md:text-sm font-medium text-gray-700 mb-1">Limite de Crédito (R$)</label>
         <CentsInput
           id="creditLimitCents"
           value={creditLimitCents}

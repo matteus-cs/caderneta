@@ -110,12 +110,12 @@ export default async function PublicClientPage({ params }: PublicClientPageProps
   return (
     <div className="max-w-2xl mx-auto px-4 py-8 space-y-6">
       {/* Top Bar with Share / Copy */}
-      <div className="flex items-center justify-between bg-white rounded-xl border border-[var(--notebook-line)] p-4 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-xl border border-[var(--notebook-line)] p-4 shadow-xs">
         <div>
-          <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider block">Caderneta</span>
+          <span className="text-xs md:text-sm font-semibold text-gray-400 uppercase tracking-wider block">Caderneta</span>
           <span className="text-sm font-bold text-[var(--ink-blue)]">Extrato do Cliente</span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex w-full sm:w-auto items-center justify-end gap-2">
           <CopyButton textToCopy={publicLinkFull} label="Copiar link" />
           <a
             href={whatsappUrl}
@@ -151,7 +151,7 @@ export default async function PublicClientPage({ params }: PublicClientPageProps
                   <StatusBadgeSettled />
                 )}
               </div>
-              <div className="flex items-center gap-4 text-xs text-gray-500">
+              <div className="flex items-center gap-4 text-xs md:text-sm text-gray-500">
                 <span className="flex items-center gap-1">
                   <IconPhone className="w-3.5 h-3.5 text-gray-400" />
                   <span>{clientStats.phone}</span>
@@ -164,13 +164,13 @@ export default async function PublicClientPage({ params }: PublicClientPageProps
 
         <div className="grid grid-cols-2 gap-4 pt-4 border-t border-gray-100">
           <div>
-            <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Limite de Crédito</p>
+            <p className="text-xs md:text-sm font-medium text-gray-500 uppercase tracking-wider">Limite de Crédito</p>
             <p className="text-base font-semibold text-gray-700 font-mono tabular-nums mt-0.5">
               {formatBRL(clientStats.credit_limit_cents)}
             </p>
           </div>
           <div className="text-right">
-            <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Saldo Devedor Atual</p>
+            <p className="text-xs md:text-sm font-medium text-gray-500 uppercase tracking-wider">Saldo Devedor Atual</p>
             <p className={`text-2xl font-bold font-mono tabular-nums mt-0.5 ${clientStats.balanceCents > 0 ? 'text-[var(--ink-blue)]' : 'text-gray-400'}`}>
               {formatBRL(clientStats.balanceCents)}
             </p>
@@ -201,12 +201,12 @@ export default async function PublicClientPage({ params }: PublicClientPageProps
                   <div key={`purchase-${p.id}`} className="p-4 rounded-xl border border-blue-100 bg-blue-50/20 space-y-2">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5 flex-wrap">
-                        <span className="w-8 h-8 rounded-full bg-blue-100 text-[var(--ink-blue)] flex items-center justify-center text-xs font-bold shrink-0">
+                        <span className="w-8 h-8 rounded-full bg-blue-100 text-[var(--ink-blue)] flex items-center justify-center text-xs md:text-sm font-bold shrink-0">
                           <IconShoppingBag className="w-4 h-4" />
                         </span>
                         <div>
                           <h4 className="font-semibold text-[var(--ink-blue)] text-sm">{p.description}</h4>
-                          <p className="text-[11px] text-gray-500">
+                          <p className="text-[11px] md:text-xs text-gray-500">
                             Data: {p.purchased_on.split('-').reverse().join('/')} • Vencimento: {p.due_on.split('-').reverse().join('/')}
                           </p>
                         </div>
@@ -217,16 +217,16 @@ export default async function PublicClientPage({ params }: PublicClientPageProps
                         </span>
                         <div className="flex items-center gap-1.5 flex-wrap justify-end">
                           {p.limit_override === 1 && (
-                            <span className="px-2 py-0.5 bg-amber-100 text-amber-800 border border-amber-300 rounded text-[10px] font-semibold">
+                            <span className="px-2 py-0.5 bg-amber-100 text-amber-800 border border-amber-300 rounded text-[10px] md:text-xs font-semibold">
                               Limite ultrapassado autorizado
                             </span>
                           )}
                           {isSettled ? (
-                            <span className="px-2 py-0.5 bg-emerald-100 text-emerald-800 border border-emerald-300 rounded text-[10px] font-semibold">
+                            <span className="px-2 py-0.5 bg-emerald-100 text-emerald-800 border border-emerald-300 rounded text-[10px] md:text-xs font-semibold">
                               Quitada
                             </span>
                           ) : (
-                            <span className="px-2 py-0.5 bg-blue-100 text-blue-800 border border-blue-300 rounded text-[10px] font-semibold font-mono">
+                            <span className="px-2.5 py-1 bg-blue-100 text-blue-950 border border-blue-500 rounded text-[10px] md:text-xs font-bold font-mono">
                               Saldo em aberto: {formatBRL(remaining)}
                             </span>
                           )}
@@ -241,12 +241,12 @@ export default async function PublicClientPage({ params }: PublicClientPageProps
                   <div key={`payment-${py.id}`} className="p-4 rounded-xl border border-emerald-100 bg-emerald-50/20 space-y-2">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5 flex-wrap">
-                        <span className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold shrink-0">
+                        <span className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs md:text-sm font-bold shrink-0">
                           <IconDollarSign className="w-4 h-4" />
                         </span>
                         <div>
                           <h4 className="font-semibold text-emerald-900 text-sm">Pagamento Recebido</h4>
-                          <p className="text-[11px] text-gray-500">
+                          <p className="text-[11px] md:text-xs text-gray-500">
                             Data: {py.paid_on.split('-').reverse().join('/')}
                           </p>
                         </div>
@@ -259,11 +259,11 @@ export default async function PublicClientPage({ params }: PublicClientPageProps
                     </div>
 
                     {py.allocations && py.allocations.length > 0 && (
-                      <div className="mt-2 pt-2 border-t border-emerald-200/50 text-xs text-gray-600 space-y-1">
-                        <p className="font-medium text-[11px] text-emerald-800 uppercase tracking-wider">Alocação do Pagamento:</p>
+                      <div className="mt-2 pt-2 border-t border-emerald-200/50 text-xs md:text-sm text-gray-600 space-y-1">
+                        <p className="font-medium text-[11px] md:text-xs text-emerald-800 uppercase tracking-wider">Alocação do Pagamento:</p>
                         <ul className="list-disc list-inside space-y-0.5">
                           {py.allocations.map((alloc, idx) => (
-                            <li key={idx} className="font-mono text-[11px]">
+                            <li key={idx} className="font-mono text-[11px] md:text-xs">
                               {alloc.purchase_description || `Compra #${alloc.purchase_id}`}: <strong className="tabular-nums">{formatBRL(alloc.amount_cents)}</strong>
                             </li>
                           ))}

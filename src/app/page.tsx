@@ -35,7 +35,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
             </div>
             <div>
               <h1 className="text-2xl font-bold tracking-tight text-[var(--ink-blue)]">Caderneta</h1>
-              <p className="text-xs text-gray-500">Controle de fiado local e caderno digital</p>
+              <p className="text-xs md:text-sm text-gray-500">Controle de fiado local e caderno digital</p>
             </div>
           </div>
 
@@ -59,7 +59,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
               <IconDollarSign className="w-6 h-6" />
             </div>
             <div>
-              <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Total em Fiado</p>
+              <p className="text-xs md:text-sm font-medium text-gray-500 uppercase tracking-wider">Total em Fiado</p>
               <p className="text-2xl font-bold text-[var(--ink-blue)] font-mono tabular-nums">
                 {formatBRL(stats.totalDebtCents)}
               </p>
@@ -71,7 +71,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
               <IconShoppingBag className="w-6 h-6" />
             </div>
             <div>
-              <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Total Vencido</p>
+              <p className="text-xs md:text-sm font-medium text-gray-500 uppercase tracking-wider">Total Vencido</p>
               <p className="text-2xl font-bold text-amber-700 font-mono tabular-nums">
                 {formatBRL(stats.totalOverdueCents)}
               </p>
@@ -83,7 +83,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
               <IconUser className="w-6 h-6" />
             </div>
             <div>
-              <p className="text-xs font-medium text-gray-500 uppercase tracking-wider">Clientes em Atraso</p>
+              <p className="text-xs md:text-sm font-medium text-gray-500 uppercase tracking-wider">Clientes em Atraso</p>
               <p className="text-2xl font-bold text-rose-700 font-mono tabular-nums">
                 {stats.overdueClientsCount}
               </p>
@@ -119,7 +119,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
                 <IconUser className="w-8 h-8" />
               </div>
               <p className="text-gray-600 font-medium">Nenhum cliente encontrado</p>
-              <p className="text-xs text-gray-400 max-w-sm mx-auto">
+              <p className="text-xs md:text-sm text-gray-400 max-w-sm mx-auto">
                 {searchQuery ? 'Tente buscar por outro termo ou nome.' : 'Cadastre seu primeiro cliente para começar a controlar o fiado.'}
               </p>
               {!searchQuery && (
@@ -162,7 +162,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
                             <StatusBadgeSettled />
                           )}
                         </div>
-                        <div className="flex items-center gap-4 text-xs text-gray-500 mt-1">
+                        <div className="flex items-center gap-4 text-xs md:text-sm text-gray-500 mt-1">
                           <span className="flex items-center gap-1">
                             <IconPhone className="w-3.5 h-3.5 text-gray-400" />
                             <span>{client.phone}</span>
@@ -174,7 +174,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
 
                     <div className="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100">
                       <div className="text-right">
-                        <p className="text-xs text-gray-500 font-medium">Saldo Devedor</p>
+                        <p className="text-xs md:text-sm text-gray-500 font-medium">Saldo Devedor</p>
                         <p className={`text-lg font-bold font-mono tabular-nums ${client.balanceCents > 0 ? 'text-[var(--ink-blue)]' : 'text-gray-400'}`}>
                           {formatBRL(client.balanceCents)}
                         </p>
