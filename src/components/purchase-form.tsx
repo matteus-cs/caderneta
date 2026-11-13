@@ -2,6 +2,8 @@
 
 import React, { useState } from 'react';
 import { formatBRL, parseMaskedCents } from '@/lib/money';
+import { getToday } from '@/lib/dates';
+import { IconShoppingBag, IconAlertTriangle } from '@/components/icons';
 
 interface PurchaseFormProps {
   clientId: number;
@@ -14,7 +16,7 @@ export function PurchaseForm({ clientId, creditLimitCents, currentBalanceCents, 
   const [description, setDescription] = useState('');
   const [amountCents, setAmountCents] = useState(0);
   const [displayValue, setDisplayValue] = useState('');
-  const [purchasedOn, setPurchasedOn] = useState(() => new Date().toISOString().split('T')[0]);
+  const [purchasedOn, setPurchasedOn] = useState(getToday);
   const [limitOverride, setLimitOverride] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -58,8 +60,8 @@ export function PurchaseForm({ clientId, creditLimitCents, currentBalanceCents, 
       setAmountCents(0);
       setDisplayValue('');
       setLimitOverride(false);
-    } catch (err: any) {
-      setError(err.message || 'Erro ao registrar compra');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erro ao registrar compra');
     } finally {
       setIsSubmitting(false);
     }
@@ -68,7 +70,7 @@ export function PurchaseForm({ clientId, creditLimitCents, currentBalanceCents, 
   return (
     <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-[var(--notebook-line)] p-5 shadow-xs space-y-4">
       <h3 className="font-semibold text-[var(--ink-blue)] text-base flex items-center gap-2">
-        <span>🛒</span>
+        <IconShoppingBag className="w-5 h-5" />
         <span>Registrar Nova Compra (Fiado)</span>
       </h3>
 
@@ -129,7 +131,7 @@ export function PurchaseForm({ clientId, creditLimitCents, currentBalanceCents, 
       {isExceeding && (
         <div className="p-3.5 bg-amber-50 border border-amber-300 rounded-lg space-y-2">
           <div className="flex items-center gap-2 text-amber-800 text-xs font-semibold">
-            <span>⚠️</span>
+            <IconAlertTriangle className="w-4 h-4 shrink-0" />
             <span>Atenção: Esta compra fará o saldo do cliente ultrapassar o limite de crédito ({formatBRL(creditLimitCents)}).</span>
           </div>
           <label className="flex items-center gap-2 text-xs text-amber-900 font-medium cursor-pointer pt-1">

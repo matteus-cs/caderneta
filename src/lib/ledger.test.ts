@@ -192,7 +192,6 @@ describe('Dashboard and Client Queries', () => {
     createClient('Mais Antigo', '222', 10000);
     createClient('Mais Recente', '333', 10000);
 
-    const cNoDebt = db.prepare("SELECT id FROM clients WHERE name = 'Sem Dívida'").get() as { id: number };
     const cOld = db.prepare("SELECT id FROM clients WHERE name = 'Mais Antigo'").get() as { id: number };
     const cNew = db.prepare("SELECT id FROM clients WHERE name = 'Mais Recente'").get() as { id: number };
 

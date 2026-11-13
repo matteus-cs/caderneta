@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { formatBRL } from '@/lib/money';
+import { IconClock, IconShoppingBag, IconDollarSign } from '@/components/icons';
 
 interface ClientHistoryProps {
   purchases: Array<{
@@ -66,7 +67,7 @@ export function ClientHistory({ purchases, payments }: ClientHistoryProps) {
     <div className="bg-white rounded-xl border border-[var(--notebook-line)] p-5 shadow-xs space-y-4">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-[var(--notebook-line)]">
         <h3 className="font-semibold text-[var(--ink-blue)] text-base flex items-center gap-2">
-          <span>📜</span>
+          <IconClock className="w-4 h-4" />
           <span>Histórico do Cliente</span>
         </h3>
 
@@ -112,7 +113,7 @@ export function ClientHistory({ purchases, payments }: ClientHistoryProps) {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5 flex-wrap">
                       <span className="w-8 h-8 rounded-full bg-blue-100 text-[var(--ink-blue)] flex items-center justify-center text-xs font-bold shrink-0">
-                        🛒
+                        <IconShoppingBag className="w-4 h-4" />
                       </span>
                       <div>
                         <h4 className="font-semibold text-[var(--ink-blue)] text-sm">{p.description}</h4>
@@ -152,7 +153,7 @@ export function ClientHistory({ purchases, payments }: ClientHistoryProps) {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5 flex-wrap">
                       <span className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold shrink-0">
-                        💰
+                        <IconDollarSign className="w-4 h-4" />
                       </span>
                       <div>
                         <h4 className="font-semibold text-emerald-900 text-sm">Pagamento Recebido</h4>

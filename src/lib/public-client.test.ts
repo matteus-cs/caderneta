@@ -24,7 +24,7 @@ describe('getClientByToken', () => {
     expect(result?.credit_limit_cents).toBe(10000);
     expect(result?.balanceCents).toBe(0);
     expect(result?.overdueCents).toBe(0);
-    expect(result?.overdueCount).toBeUndefined(); // Note: getClientWithStats doesn't return overdueCount directly, it returns isOverdue, etc.
+    expect(Object.keys(result ?? {})).not.toContain('overdueCount'); // getClientWithStats returns isOverdue, not overdueCount
   });
 
   test('returns client with purchases and balance', () => {
@@ -57,12 +57,12 @@ describe('getClientByToken', () => {
   });
 
   test('returns null for null token', () => {
-    const result = getClientByToken(null as any);
+    const result = getClientByToken(null as unknown as string);
     expect(result).toBeNull();
   });
 
   test('returns null for undefined token', () => {
-    const result = getClientByToken(undefined as any);
+    const result = getClientByToken(undefined as unknown as string);
     expect(result).toBeNull();
   });
 

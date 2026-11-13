@@ -2,6 +2,8 @@
 
 import React, { useState } from 'react';
 import { formatBRL, parseMaskedCents } from '@/lib/money';
+import { getToday } from '@/lib/dates';
+import { IconDollarSign } from '@/components/icons';
 
 interface PaymentFormProps {
   clientId: number;
@@ -12,7 +14,7 @@ interface PaymentFormProps {
 export function PaymentForm({ clientId, currentBalanceCents, action }: PaymentFormProps) {
   const [amountCents, setAmountCents] = useState(0);
   const [displayValue, setDisplayValue] = useState('');
-  const [paidOn, setPaidOn] = useState(() => new Date().toISOString().split('T')[0]);
+  const [paidOn, setPaidOn] = useState(getToday);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -43,8 +45,8 @@ export function PaymentForm({ clientId, currentBalanceCents, action }: PaymentFo
       await action(clientId, formData);
       setAmountCents(0);
       setDisplayValue('');
-    } catch (err: any) {
-      setError(err.message || 'Erro ao registrar pagamento');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erro ao registrar pagamento');
     } finally {
       setIsSubmitting(false);
     }
@@ -53,7 +55,7 @@ export function PaymentForm({ clientId, currentBalanceCents, action }: PaymentFo
   return (
     <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-[var(--notebook-line)] p-5 shadow-xs space-y-4">
       <h3 className="font-semibold text-emerald-800 text-base flex items-center gap-2">
-        <span>💰</span>
+        <IconDollarSign className="w-5 h-5" />
         <span>Registrar Pagamento</span>
       </h3>
 

@@ -12,7 +12,7 @@ describe('Task 1: Environment Setup & Base Styling', () => {
     expect(pkg.scripts.dev).toBe('next dev');
     expect(pkg.scripts.build).toBe('next build');
     expect(pkg.scripts.start).toBe('next start');
-    expect(pkg.scripts.lint).toBe('next lint');
+    expect(pkg.scripts.lint).toBe('eslint .'); // next lint foi removido no Next 16
     expect(pkg.scripts.test).toBe('vitest run');
     expect(pkg.scripts.seed).toBe('npx tsx scripts/seed.ts');
     expect(pkg.scripts.tsc).toBe('tsc --noEmit');

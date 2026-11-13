@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { CentsInput } from './cents-input';
+import { IconEdit, IconX } from './icons';
 
 interface EditClientModalProps {
   client: {
@@ -38,8 +39,8 @@ export function EditClientModal({ client, action }: EditClientModalProps) {
 
       await action(client.id, formData);
       setIsOpen(false);
-    } catch (err: any) {
-      setError(err.message || 'Erro ao atualizar cliente');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erro ao atualizar cliente');
     } finally {
       setIsSubmitting(false);
     }
@@ -52,7 +53,7 @@ export function EditClientModal({ client, action }: EditClientModalProps) {
         onClick={() => setIsOpen(true)}
         className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-md border border-[var(--ink-border)] bg-white text-[var(--ink)] hover:bg-[var(--notebook-line)] transition-colors cursor-pointer"
       >
-        <span>✏️</span>
+        <IconEdit className="w-4 h-4" />
         <span>Editar Cliente</span>
       </button>
 
@@ -66,7 +67,7 @@ export function EditClientModal({ client, action }: EditClientModalProps) {
                 onClick={() => setIsOpen(false)}
                 className="text-gray-400 hover:text-gray-600 font-bold text-lg"
               >
-                ✕
+                <IconX className="w-5 h-5" />
               </button>
             </div>
 

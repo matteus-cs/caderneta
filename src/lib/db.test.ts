@@ -5,7 +5,7 @@ describe('Task 3: Database Schema and Connection', () => {
   it('should initialize schema correctly', () => {
     const db = getTestDb();
     const tables = db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all();
-    const tableNames = tables.map((t: any) => t.name);
+    const tableNames = tables.map((t) => (t as { name: string }).name);
     
     expect(tableNames).toContain('clients');
     expect(tableNames).toContain('purchases');
@@ -15,7 +15,7 @@ describe('Task 3: Database Schema and Connection', () => {
 
   it('should have foreign key support', () => {
     const db = getTestDb();
-    const result = db.prepare('PRAGMA foreign_keys').get() as any;
+    const result = db.prepare('PRAGMA foreign_keys').get() as { foreign_keys: number };
     expect(result.foreign_keys).toBe(1);
   });
 });

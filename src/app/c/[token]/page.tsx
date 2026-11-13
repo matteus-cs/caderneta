@@ -4,12 +4,28 @@ import { headers } from 'next/headers';
 import db from '@/lib/db';
 import { getClientByToken } from '@/lib/public-client';
 import { formatBRL } from '@/lib/money';
-import { IconPhone } from '@/components/icons';
+import { IconPhone, IconMessageCircle, IconClock, IconShoppingBag, IconDollarSign } from '@/components/icons';
 import { StatusBadgeOverdue, StatusBadgeAboveLimit, StatusBadgeSettled } from '@/components/badges';
 import { CopyButton } from '@/components/copy-button';
 
 interface PublicClientPageProps {
   params: Promise<{ token: string }>;
+}
+
+interface PaymentRow {
+  id: number;
+  client_id: number;
+  amount_cents: number;
+  paid_on: string;
+  created_at: string;
+}
+
+interface PaymentWithAllocations extends PaymentRow {
+  allocations: Array<{
+    purchase_id: number;
+    amount_cents: number;
+    purchase_description: string;
+  }>;
 }
 
 export default async function PublicClientPage({ params }: PublicClientPageProps) {
@@ -26,15 +42,9 @@ export default async function PublicClientPage({ params }: PublicClientPageProps
   // Fetch payments with allocations
   const payments = db.prepare(`
     SELECT * FROM payments WHERE client_id = ? ORDER BY paid_on DESC, created_at DESC, id DESC
-  `).all(clientId) as Array<{
-    id: number;
-    client_id: number;
-    amount_cents: number;
-    paid_on: string;
-    created_at: string;
-  }>;
+  `).all(clientId) as unknown as PaymentRow[];
 
-  const paymentsWithAllocations = payments.map(py => {
+  const rawPaymentsWithAllocations = payments.map(py => {
     const allocations = db.prepare(`
       SELECT 
         pa.purchase_id,
@@ -54,18 +64,21 @@ export default async function PublicClientPage({ params }: PublicClientPageProps
       allocations,
     };
   });
+  const paymentsWithAllocations: PaymentWithAllocations[] = JSON.parse(
+    JSON.stringify(rawPaymentsWithAllocations)
+  );
 
   // Combine purchases and payments into a unified timeline
   const purchases = clientStats.purchases || [];
   const timelineItems = [
-    ...purchases.map((p: any) => ({
+    ...purchases.map((p) => ({
       type: 'purchase' as const,
       date: p.purchased_on,
       createdAt: p.created_at,
       id: p.id,
       data: p,
     })),
-    ...paymentsWithAllocations.map(py => ({
+    ...paymentsWithAllocations.map((py) => ({
       type: 'payment' as const,
       date: py.paid_on,
       createdAt: py.created_at,
@@ -110,7 +123,7 @@ export default async function PublicClientPage({ params }: PublicClientPageProps
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-md bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-2xs"
           >
-            <span>💬</span>
+            <IconMessageCircle className="w-4 h-4" />
             <span>WhatsApp</span>
           </a>
         </div>
@@ -168,7 +181,7 @@ export default async function PublicClientPage({ params }: PublicClientPageProps
       {/* History Timeline */}
       <div className="bg-white rounded-xl border border-[var(--notebook-line)] p-5 shadow-xs space-y-4">
         <h3 className="font-semibold text-[var(--ink-blue)] text-base flex items-center gap-2 pb-3 border-b border-[var(--notebook-line)]">
-          <span>📜</span>
+          <IconClock className="w-4 h-4" />
           <span>Histórico de Compras e Pagamentos</span>
         </h3>
 
@@ -189,7 +202,7 @@ export default async function PublicClientPage({ params }: PublicClientPageProps
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5 flex-wrap">
                         <span className="w-8 h-8 rounded-full bg-blue-100 text-[var(--ink-blue)] flex items-center justify-center text-xs font-bold shrink-0">
-                          🛒
+                          <IconShoppingBag className="w-4 h-4" />
                         </span>
                         <div>
                           <h4 className="font-semibold text-[var(--ink-blue)] text-sm">{p.description}</h4>
@@ -229,7 +242,7 @@ export default async function PublicClientPage({ params }: PublicClientPageProps
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5 flex-wrap">
                         <span className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-bold shrink-0">
-                          💰
+                          <IconDollarSign className="w-4 h-4" />
                         </span>
                         <div>
                           <h4 className="font-semibold text-emerald-900 text-sm">Pagamento Recebido</h4>
@@ -249,7 +262,7 @@ export default async function PublicClientPage({ params }: PublicClientPageProps
                       <div className="mt-2 pt-2 border-t border-emerald-200/50 text-xs text-gray-600 space-y-1">
                         <p className="font-medium text-[11px] text-emerald-800 uppercase tracking-wider">Alocação do Pagamento:</p>
                         <ul className="list-disc list-inside space-y-0.5">
-                          {py.allocations.map((alloc: any, idx: number) => (
+                          {py.allocations.map((alloc, idx) => (
                             <li key={idx} className="font-mono text-[11px]">
                               {alloc.purchase_description || `Compra #${alloc.purchase_id}`}: <strong className="tabular-nums">{formatBRL(alloc.amount_cents)}</strong>
                             </li>

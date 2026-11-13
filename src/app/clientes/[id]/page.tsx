@@ -1,14 +1,14 @@
 import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { headers } from 'next/headers';
 import db from '@/lib/db';
 import { getClientWithStats } from '@/lib/ledger';
 import { formatBRL } from '@/lib/money';
 import { 
   IconArrowLeft, 
-  IconPhone, 
-  IconShoppingBag, 
-  IconDollarSign 
+  IconPhone,
+  IconMessageCircle,
 } from '@/components/icons';
 import { StatusBadgeOverdue, StatusBadgeAboveLimit, StatusBadgeSettled } from '@/components/badges';
 import { CopyButton } from '@/components/copy-button';
@@ -46,7 +46,7 @@ export default async function ClientDetailPage({ params }: ClientDetailPageProps
     created_at: string;
   }>;
 
-  const paymentsWithAllocations = payments.map(py => {
+  const rawPaymentsWithAllocations = payments.map(py => {
     const allocations = db.prepare(`
       SELECT 
         pa.purchase_id,
@@ -66,6 +66,7 @@ export default async function ClientDetailPage({ params }: ClientDetailPageProps
       allocations,
     };
   });
+  const paymentsWithAllocations = JSON.parse(JSON.stringify(rawPaymentsWithAllocations));
 
   // Generate public link URL base
   // In server components, headers() can be used or fallback to relative/client-side copy
@@ -76,9 +77,10 @@ export default async function ClientDetailPage({ params }: ClientDetailPageProps
   const cleanPhone = clientStats.phone.replace(/\D/g, '');
   const whatsappNumber = cleanPhone.startsWith('55') ? cleanPhone : `55${cleanPhone}`;
   
-  const publicLinkFull = typeof window !== 'undefined' 
-    ? `${window.location.origin}${publicUrlPath}`
-    : `https://caderneta.app${publicUrlPath}`; // Will be resolved dynamically on client or standard fallback
+  const headersList = await headers();
+  const host = headersList.get('host') || 'localhost:3000';
+  const proto = headersList.get('x-forwarded-proto') || 'http';
+  const publicLinkFull = `${proto}://${host}${publicUrlPath}`;
 
   const whatsappMessage = encodeURIComponent(
     `Olá ${clientStats.name}! Aqui está o link para ver o extrato atualizado da sua caderneta no mercadinho: ${publicLinkFull}`
@@ -106,7 +108,7 @@ export default async function ClientDetailPage({ params }: ClientDetailPageProps
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-md bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-2xs"
             >
-              <span>💬</span>
+              <IconMessageCircle className="w-4 h-4" />
               <span>WhatsApp</span>
             </a>
             <EditClientModal client={clientStats} action={updateClientAction} />

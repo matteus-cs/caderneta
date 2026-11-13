@@ -36,11 +36,43 @@ export function updateClient(id: number, name: string, phone: string, creditLimi
   return update.run(name, phone, creditLimitCents, id);
 }
 
-export function getClient(id: number) {
-  return db.prepare('SELECT * FROM clients WHERE id = ?').get(id);
+interface ClientRecord {
+  id: number;
+  name: string;
+  phone: string;
+  credit_limit_cents: number;
+  public_token: string;
+  created_at: string;
 }
 
-export function getClientWithStats(clientId: number) {
+export interface PurchaseRecord {
+  id: number;
+  client_id: number;
+  description: string;
+  amount_cents: number;
+  purchased_on: string;
+  due_on: string;
+  limit_override: number;
+  created_at: string;
+  allocated_cents: number;
+}
+
+export interface ClientWithStats extends ClientRecord {
+  balanceCents: number;
+  overdueCents: number;
+  isAboveLimit: boolean;
+  isOverdue: boolean;
+  daysOverdue: number;
+  oldestUnpaidPurchasedOn: string | null;
+  purchases: PurchaseRecord[];
+}
+
+export function getClient(id: number): ClientRecord | null {
+  const row = db.prepare('SELECT * FROM clients WHERE id = ?').get(id);
+  return row ? JSON.parse(JSON.stringify(row)) : null;
+}
+
+export function getClientWithStats(clientId: number): ClientWithStats | null {
   const client = getClient(clientId);
   if (!client) return null;
 
@@ -55,17 +87,7 @@ export function getClientWithStats(clientId: number) {
     WHERE p.client_id = ?
     GROUP BY p.id
     ORDER BY p.purchased_on ASC, p.created_at ASC, p.id ASC
-  `).all(clientId) as Array<{
-    id: number;
-    client_id: number;
-    description: string;
-    amount_cents: number;
-    purchased_on: string;
-    due_on: string;
-    limit_override: number;
-    created_at: string;
-    allocated_cents: number;
-  }>;
+  `).all(clientId) as unknown as PurchaseRecord[];
 
   let balanceCents = 0;
   let overdueCents = 0;
@@ -93,8 +115,8 @@ export function getClientWithStats(clientId: number) {
   const isOverdue = overdueCents > 0;
   const daysOverdue = oldestOverdueDueOn ? getOverdueDays(oldestOverdueDueOn, today) : 0;
 
-  return {
-    ...(client as any),
+  return JSON.parse(JSON.stringify({
+    ...client,
     balanceCents,
     overdueCents,
     isAboveLimit,
@@ -102,7 +124,7 @@ export function getClientWithStats(clientId: number) {
     daysOverdue,
     oldestUnpaidPurchasedOn,
     purchases,
-  };
+  })) as ClientWithStats;
 }
 
 export function addPurchase(params: AddPurchaseParams) {
@@ -144,7 +166,7 @@ export function addPurchase(params: AddPurchaseParams) {
     const purchase = db.prepare('SELECT * FROM purchases WHERE id = ?').get(result.lastInsertRowid);
     db.exec('COMMIT');
 
-    return purchase as {
+    return JSON.parse(JSON.stringify(purchase)) as {
       id: number;
       client_id: number;
       description: string;
@@ -226,7 +248,7 @@ export function addPayment(params: AddPaymentParams) {
     const payment = db.prepare('SELECT * FROM payments WHERE id = ?').get(paymentId);
     db.exec('COMMIT');
 
-    return payment as {
+    return JSON.parse(JSON.stringify(payment)) as {
       id: number;
       client_id: number;
       amount_cents: number;
@@ -265,7 +287,9 @@ export function getDashboardStats() {
 
 export function listClients(search?: string) {
   const clients = db.prepare('SELECT id FROM clients').all() as Array<{ id: number }>;
-  const clientStats = clients.map(c => getClientWithStats(c.id)).filter(Boolean) as Array<any>;
+  const clientStats = clients
+    .map(c => getClientWithStats(c.id))
+    .filter((c): c is ClientWithStats => c !== null);
 
   let filtered = clientStats;
   if (search && search.trim()) {
