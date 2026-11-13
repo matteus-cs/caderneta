@@ -119,7 +119,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
                 <IconUser className="w-8 h-8" />
               </div>
               <p className="text-gray-600 font-medium">Nenhum cliente encontrado</p>
-              <p className="text-xs md:text-sm text-gray-400 max-w-sm mx-auto">
+              <p className="text-xs md:text-sm text-gray-600 max-w-sm mx-auto">
                 {searchQuery ? 'Tente buscar por outro termo ou nome.' : 'Cadastre seu primeiro cliente para começar a controlar o fiado.'}
               </p>
               {!searchQuery && (
@@ -175,7 +175,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
                     <div className="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100">
                       <div className="text-right">
                         <p className="text-xs md:text-sm text-gray-500 font-medium">Saldo Devedor</p>
-                        <p className={`text-lg font-bold font-mono tabular-nums ${client.balanceCents > 0 ? 'text-[var(--ink-blue)]' : 'text-gray-400'}`}>
+                        <p className={`text-lg font-bold font-mono tabular-nums ${client.balanceCents > 0 ? 'text-[var(--ink-blue)]' : 'text-gray-600'}`}>
                           {formatBRL(client.balanceCents)}
                         </p>
                       </div>

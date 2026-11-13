@@ -75,21 +75,21 @@ export function ClientHistory({ purchases, payments }: ClientHistoryProps) {
           <button
             type="button"
             onClick={() => setFilter('all')}
-            className={`px-3 py-1 rounded-md transition-colors ${filter === 'all' ? 'bg-white text-[var(--ink-blue)] shadow-2xs font-semibold' : 'text-gray-600 hover:text-[var(--ink-blue)]'}`}
+            className={`px-3.5 py-2 min-h-[38px] rounded-md transition-colors ${filter === 'all' ? 'bg-white text-[var(--ink-blue)] shadow-2xs font-semibold' : 'text-gray-600 hover:text-[var(--ink-blue)]'}`}
           >
             Todos
           </button>
           <button
             type="button"
             onClick={() => setFilter('purchases')}
-            className={`px-3 py-1 rounded-md transition-colors ${filter === 'purchases' ? 'bg-white text-[var(--ink-blue)] shadow-2xs font-semibold' : 'text-gray-600 hover:text-[var(--ink-blue)]'}`}
+            className={`px-3.5 py-2 min-h-[38px] rounded-md transition-colors ${filter === 'purchases' ? 'bg-white text-[var(--ink-blue)] shadow-2xs font-semibold' : 'text-gray-600 hover:text-[var(--ink-blue)]'}`}
           >
             Compras
           </button>
           <button
             type="button"
             onClick={() => setFilter('payments')}
-            className={`px-3 py-1 rounded-md transition-colors ${filter === 'payments' ? 'bg-white text-[var(--ink-blue)] shadow-2xs font-semibold' : 'text-gray-600 hover:text-[var(--ink-blue)]'}`}
+            className={`px-3.5 py-2 min-h-[38px] rounded-md transition-colors ${filter === 'payments' ? 'bg-white text-[var(--ink-blue)] shadow-2xs font-semibold' : 'text-gray-600 hover:text-[var(--ink-blue)]'}`}
           >
             Pagamentos
           </button>

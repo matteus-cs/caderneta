@@ -53,7 +53,7 @@ export function NewClientForm({ action }: NewClientFormProps) {
       <div className="flex justify-end pt-4 border-t border-[var(--notebook-line)]">
         <button
           type="submit"
-          className="px-4 py-2 bg-[var(--ink-blue)] text-white text-sm font-medium rounded-lg hover:bg-blue-900 transition-colors shadow-sm"
+          className="px-4 py-2.5 min-h-[44px] bg-[var(--ink-blue)] text-white text-sm font-medium rounded-lg hover:bg-blue-900 transition-colors shadow-sm"
         >
           Cadastrar Cliente
         </button>

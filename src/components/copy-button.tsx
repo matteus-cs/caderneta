@@ -26,7 +26,7 @@ export function CopyButton({ textToCopy, label = 'Copiar link', className = '' }
     <button
       type="button"
       onClick={handleCopy}
-      className={`inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-md border border-[var(--ink-border)] bg-white text-[var(--ink)] hover:bg-[var(--notebook-line)] transition-colors cursor-pointer ${className}`}
+      className={`inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-medium rounded-md border border-[var(--ink-border)] bg-white text-[var(--ink)] hover:bg-[var(--notebook-line)] transition-colors cursor-pointer ${className}`}
       title="Copiar link público"
     >
       {copied ? <IconCheck className="w-4 h-4 text-emerald-600" /> : <IconCopy className="w-4 h-4" />}

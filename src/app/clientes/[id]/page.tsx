@@ -159,7 +159,7 @@ export default async function ClientDetailPage({ params }: ClientDetailPageProps
 
               <div className="text-right">
                 <p className="text-xs md:text-sm font-medium text-gray-500 uppercase tracking-wider">Saldo Devedor</p>
-                <p className={`text-2xl font-bold font-mono tabular-nums ${clientStats.balanceCents > 0 ? 'text-[var(--ink-blue)]' : 'text-gray-400'}`}>
+                <p className={`text-2xl font-bold font-mono tabular-nums ${clientStats.balanceCents > 0 ? 'text-[var(--ink-blue)]' : 'text-gray-600'}`}>
                   {formatBRL(clientStats.balanceCents)}
                 </p>
               </div>

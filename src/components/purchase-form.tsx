@@ -150,7 +150,7 @@ export function PurchaseForm({ clientId, creditLimitCents, currentBalanceCents, 
         <button
           type="submit"
           disabled={isSubmitting || (isExceeding && !limitOverride)}
-          className="px-4 py-2 bg-[var(--ink-blue)] text-white text-sm font-medium rounded-lg hover:bg-blue-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shadow-sm"
+          className="px-4 py-2.5 min-h-[44px] bg-[var(--ink-blue)] text-white text-sm font-medium rounded-lg hover:bg-blue-900 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer shadow-sm"
         >
           {isSubmitting ? 'Salvando...' : 'Registrar Compra'}
         </button>

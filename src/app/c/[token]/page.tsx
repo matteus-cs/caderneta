@@ -112,7 +112,7 @@ export default async function PublicClientPage({ params }: PublicClientPageProps
       {/* Top Bar with Share / Copy */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-xl border border-[var(--notebook-line)] p-4 shadow-xs">
         <div>
-          <span className="text-xs md:text-sm font-semibold text-gray-400 uppercase tracking-wider block">Caderneta</span>
+          <span className="text-xs md:text-sm font-semibold text-gray-600 uppercase tracking-wider block">Caderneta</span>
           <span className="text-sm font-bold text-[var(--ink-blue)]">Extrato do Cliente</span>
         </div>
         <div className="flex w-full sm:w-auto items-center justify-end gap-2">
@@ -171,7 +171,7 @@ export default async function PublicClientPage({ params }: PublicClientPageProps
           </div>
           <div className="text-right">
             <p className="text-xs md:text-sm font-medium text-gray-500 uppercase tracking-wider">Saldo Devedor Atual</p>
-            <p className={`text-2xl font-bold font-mono tabular-nums mt-0.5 ${clientStats.balanceCents > 0 ? 'text-[var(--ink-blue)]' : 'text-gray-400'}`}>
+            <p className={`text-2xl font-bold font-mono tabular-nums mt-0.5 ${clientStats.balanceCents > 0 ? 'text-[var(--ink-blue)]' : 'text-gray-600'}`}>
               {formatBRL(clientStats.balanceCents)}
             </p>
           </div>

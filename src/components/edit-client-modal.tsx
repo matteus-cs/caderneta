@@ -34,6 +34,8 @@ export function EditClientModal({ client, action }: EditClientModalProps) {
     document.body.style.overflow = 'hidden';
     modalRef.current?.focus();
 
+    const currentButton = openButtonRef.current;
+
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape') {
         setIsOpen(false);
@@ -45,7 +47,7 @@ export function EditClientModal({ client, action }: EditClientModalProps) {
     return () => {
       document.body.style.overflow = originalOverflow;
       window.removeEventListener('keydown', handleKeyDown);
-      openButtonRef.current?.focus();
+      currentButton?.focus();
     };
   }, [isOpen]);
 
@@ -79,7 +81,7 @@ export function EditClientModal({ client, action }: EditClientModalProps) {
         ref={openButtonRef}
         type="button"
         onClick={() => setIsOpen(true)}
-        className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-md border border-[var(--ink-border)] bg-white text-[var(--ink)] hover:bg-[var(--notebook-line)] transition-colors cursor-pointer"
+        className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-medium rounded-md border border-[var(--ink-border)] bg-white text-[var(--ink)] hover:bg-[var(--notebook-line)] transition-colors cursor-pointer"
       >
         <IconEdit className="w-4 h-4" />
         <span>Editar Cliente</span>
@@ -108,7 +110,7 @@ export function EditClientModal({ client, action }: EditClientModalProps) {
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="text-gray-400 hover:text-gray-600 font-bold text-lg cursor-pointer"
+                className="text-gray-600 hover:text-gray-900 font-bold text-lg cursor-pointer"
                 aria-label="Fechar"
               >
                 <IconX className="w-5 h-5" />
@@ -163,7 +165,7 @@ export function EditClientModal({ client, action }: EditClientModalProps) {
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="px-4 py-2 border border-gray-300 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
+                className="px-4 py-2.5 min-h-[44px] border border-gray-300 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
               >
                 Cancelar
               </button>
@@ -171,7 +173,7 @@ export function EditClientModal({ client, action }: EditClientModalProps) {
                 type="submit"
                 form="edit-client-form"
                 disabled={isSubmitting}
-                className="px-4 py-2 bg-[var(--ink-blue)] text-white text-sm font-medium rounded-lg hover:bg-blue-900 transition-colors disabled:opacity-50 cursor-pointer shadow-sm"
+                className="px-4 py-2.5 min-h-[44px] bg-[var(--ink-blue)] text-white text-sm font-medium rounded-lg hover:bg-blue-900 transition-colors disabled:opacity-50 cursor-pointer shadow-sm"
               >
                 {isSubmitting ? 'Salvando...' : 'Salvar Alterações'}
               </button>
