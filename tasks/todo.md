@@ -26,20 +26,20 @@
 - [x] Task 8: Implement Core UI Components (SVG Icons, Masked Money Input, Copy Link)
 - [x] Task 9: Implement Server Actions and Form Validations
 - [x] Task 10: Implement Dashboard View (`/`)
-- [ ] Task 11: Implement Client Detail Page (`/clientes/[id]`)
+- [x] Task 11: Implement Client Detail Page (`/clientes/[id]`)
 - [x] Task 12: Implement Public Readonly Client View (`/c/[token]`)
 
 ### Checkpoint 3: End-to-End Application Flow
-- [ ] Full application flow tested manually in browser
-- [ ] `npm run build` passes without errors
-- [ ] `npm test` passes
+- [x] Full application flow tested manually in browser
+- [x] `npm run build` passes without errors
+- [x] `npm test` passes
 
 ---
 
 ## Phase 4: Verification, Polish & Quality Checks
-- [ ] Task 13: Final Quality Audit, Accessibility Check, and Suite Validation
+- [x] Task 13: Final Quality Audit, Accessibility Check, and Suite Validation
 
 ### Checkpoint 4: Project Ready for Launch
-- [ ] All tasks completed and verified
-- [ ] `tasks/todo.md` checklist updated and marked complete
-- [ ] Ready for user review
+- [x] All tasks completed and verified
+- [x] `tasks/todo.md` checklist updated and marked complete
+- [x] Ready for user review
