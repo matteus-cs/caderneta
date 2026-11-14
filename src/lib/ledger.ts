@@ -22,24 +22,25 @@ function normalizeString(str: string): string {
     .replace(/[\u0300-\u036f]/g, '');
 }
 
-export function createClient(name: string, phone: string, creditLimitCents: number) {
+export function createClient(name: string, phone: string | null | undefined, creditLimitCents: number, address?: string | null) {
   const insert = db.prepare(
-    'INSERT INTO clients (name, phone, credit_limit_cents, public_token) VALUES (?, ?, ?, lower(hex(randomblob(16))))'
+    'INSERT INTO clients (name, phone, address, credit_limit_cents, public_token) VALUES (?, ?, ?, ?, lower(hex(randomblob(16))))'
   );
-  return insert.run(name, phone, creditLimitCents);
+  return insert.run(name, phone || null, address || null, creditLimitCents);
 }
 
-export function updateClient(id: number, name: string, phone: string, creditLimitCents: number) {
+export function updateClient(id: number, name: string, phone: string | null | undefined, creditLimitCents: number, address?: string | null) {
   const update = db.prepare(
-    'UPDATE clients SET name = ?, phone = ?, credit_limit_cents = ? WHERE id = ?'
+    'UPDATE clients SET name = ?, phone = ?, address = ?, credit_limit_cents = ? WHERE id = ?'
   );
-  return update.run(name, phone, creditLimitCents, id);
+  return update.run(name, phone || null, address || null, creditLimitCents, id);
 }
 
 interface ClientRecord {
   id: number;
   name: string;
-  phone: string;
+  phone: string | null;
+  address: string | null;
   credit_limit_cents: number;
   public_token: string;
   created_at: string;
@@ -130,13 +131,11 @@ export function getClientWithStats(clientId: number): ClientWithStats | null {
 export function addPurchase(params: AddPurchaseParams) {
   const { clientId, description, amountCents, limitOverride = false, purchasedOn } = params;
 
-  if (!description || !description.trim()) {
-    throw new Error('Descrição é obrigatória');
-  }
-
   if (!amountCents || amountCents <= 0) {
     throw new Error('Valor deve ser maior que zero');
   }
+
+  const finalDescription = description?.trim() || 'Compra';
 
   db.exec('BEGIN IMMEDIATE');
   try {
@@ -161,7 +160,7 @@ export function addPurchase(params: AddPurchaseParams) {
 
     const result = db.prepare(
       'INSERT INTO purchases (client_id, description, amount_cents, purchased_on, due_on, limit_override) VALUES (?, ?, ?, ?, ?, ?)'
-    ).run(clientId, description.trim(), amountCents, pDate, dDate, overrideVal);
+    ).run(clientId, finalDescription, amountCents, pDate, dDate, overrideVal);
 
     const purchase = db.prepare('SELECT * FROM purchases WHERE id = ?').get(result.lastInsertRowid);
     db.exec('COMMIT');
@@ -296,7 +295,7 @@ export function listClients(search?: string) {
     const q = normalizeString(search.trim());
     filtered = clientStats.filter(c => {
       const normName = normalizeString(c.name);
-      const normPhone = normalizeString(c.phone);
+      const normPhone = c.phone ? normalizeString(c.phone) : '';
       return normName.includes(q) || normPhone.includes(q);
     });
   }

@@ -100,7 +100,8 @@ export default async function PublicClientPage({ params }: PublicClientPageProps
   const proto = headersList.get('x-forwarded-proto') || 'http';
   const publicLinkFull = `${proto}://${host}/c/${token}`;
 
-  const cleanPhone = clientStats.phone.replace(/\D/g, '');
+  const rawPhone = clientStats.phone || '';
+  const cleanPhone = rawPhone.replace(/\D/g, '');
   const whatsappNumber = cleanPhone.startsWith('55') ? cleanPhone : `55${cleanPhone}`;
   const whatsappMessage = encodeURIComponent(
     `Olá ${clientStats.name}! Aqui está o link para ver o extrato atualizado da sua caderneta no mercadinho: ${publicLinkFull}`
@@ -154,7 +155,7 @@ export default async function PublicClientPage({ params }: PublicClientPageProps
               <div className="flex items-center gap-4 text-xs md:text-sm text-gray-500">
                 <span className="flex items-center gap-1">
                   <IconPhone className="w-3.5 h-3.5 text-gray-400" />
-                  <span>{clientStats.phone}</span>
+                  <span>{clientStats.phone || 'Não informado'}</span>
                 </span>
                 <span>Cliente desde {clientStats.created_at?.split(' ')[0].split('-').reverse().join('/')}</span>
               </div>

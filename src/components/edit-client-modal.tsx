@@ -9,7 +9,8 @@ interface EditClientModalProps {
   client: {
     id: number;
     name: string;
-    phone: string;
+    phone: string | null;
+    address: string | null;
     credit_limit_cents: number;
   };
   action: (clientId: number, formData: FormData) => Promise<void>;
@@ -18,7 +19,8 @@ interface EditClientModalProps {
 export function EditClientModal({ client, action }: EditClientModalProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [name, setName] = useState(client.name);
-  const [phone, setPhone] = useState(client.phone);
+  const [phone, setPhone] = useState(client.phone || '');
+  const [address, setAddress] = useState(client.address || '');
   const [creditLimitCents, setCreditLimitCents] = useState(client.credit_limit_cents);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -53,7 +55,7 @@ export function EditClientModal({ client, action }: EditClientModalProps) {
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!name.trim() || !phone.trim() || creditLimitCents < 0) {
+    if (!name.trim() || creditLimitCents < 0) {
       setError('Preencha todos os campos corretamente.');
       return;
     }
@@ -64,6 +66,7 @@ export function EditClientModal({ client, action }: EditClientModalProps) {
       const formData = new FormData();
       formData.append('name', name);
       formData.append('phone', phone);
+      formData.append('address', address);
       formData.append('creditLimitCents', creditLimitCents.toString());
 
       await action(client.id, formData);
@@ -138,13 +141,22 @@ export function EditClientModal({ client, action }: EditClientModalProps) {
                 </div>
 
                 <div>
-                  <label className="block text-xs md:text-sm font-medium text-gray-700 mb-1">Telefone / WhatsApp</label>
+                  <label className="block text-xs md:text-sm font-medium text-gray-700 mb-1">Telefone / WhatsApp <span className="text-gray-400">(opcional)</span></label>
                   <input
                     type="text"
-                    required
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ink-blue)]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs md:text-sm font-medium text-gray-700 mb-1">Endereço <span className="text-gray-400">(opcional)</span></label>
+                  <textarea
+                    rows={2}
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ink-blue)] resize-none"
                   />
                 </div>
 

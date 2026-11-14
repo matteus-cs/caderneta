@@ -37,10 +37,6 @@ export function PurchaseForm({ clientId, creditLimitCents, currentBalanceCents, 
       setError('Informe um valor válido maior que zero.');
       return;
     }
-    if (!description.trim()) {
-      setError('Informe a descrição da compra.');
-      return;
-    }
     if (isExceeding && !limitOverride) {
       setError('A compra excede o limite de crédito. Marque a autorização para prosseguir.');
       return;
@@ -50,7 +46,7 @@ export function PurchaseForm({ clientId, creditLimitCents, currentBalanceCents, 
     setIsSubmitting(true);
     try {
       const formData = new FormData();
-      formData.append('description', description);
+      formData.append('description', description.trim());
       formData.append('amountCents', amountCents.toString());
       formData.append('limitOverride', limitOverride ? 'true' : 'false');
       formData.append('purchasedOn', purchasedOn);
@@ -80,31 +76,28 @@ export function PurchaseForm({ clientId, creditLimitCents, currentBalanceCents, 
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label className="block text-xs md:text-sm font-medium text-gray-700 mb-1">Descrição dos Produtos</label>
-          <input
-            type="text"
-            required
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Ex: Arroz, feijão, óleo..."
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ink-blue)]"
-          />
-        </div>
+      <div>
+        <label className="block text-xs md:text-sm font-medium text-gray-700 mb-1">Descrição dos Produtos <span className="text-gray-400">(opcional)</span></label>
+        <input
+          type="text"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="Ex: Arroz, feijão, óleo... (ou deixe em branco para 'Compra')"
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ink-blue)]"
+        />
+      </div>
 
-        <div>
-          <label className="block text-xs md:text-sm font-medium text-gray-700 mb-1">Valor (R$)</label>
-          <input
-            type="text"
-            inputMode="numeric"
-            required
-            value={displayValue}
-            onChange={handleAmountChange}
-            placeholder="R$ 0,00"
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--ink-blue)]"
-          />
-        </div>
+      <div>
+        <label className="block text-xs md:text-sm font-medium text-gray-700 mb-1">Valor (R$)</label>
+        <input
+          type="text"
+          inputMode="numeric"
+          required
+          value={displayValue}
+          onChange={handleAmountChange}
+          placeholder="R$ 0,00"
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-mono tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--ink-blue)]"
+        />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

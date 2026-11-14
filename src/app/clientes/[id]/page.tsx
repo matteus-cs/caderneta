@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { headers } from 'next/headers';
 import db from '@/lib/db';
 import { getClientWithStats } from '@/lib/ledger';
@@ -17,12 +17,14 @@ import { PaymentForm } from '@/components/payment-form';
 import { ClientHistory } from '@/components/client-history';
 import { EditClientModal } from '@/components/edit-client-modal';
 import { addPurchaseAction, addPaymentAction, updateClientAction } from '@/actions/ledger';
+import { getAdminFromSession } from '@/lib/auth';
 
 interface ClientDetailPageProps {
   params: Promise<{ id: string }>;
 }
 
 export default async function ClientDetailPage({ params }: ClientDetailPageProps) {
+  if (!await getAdminFromSession()) redirect('/admin/login');
   const resolvedParams = await params;
   const clientId = parseInt(resolvedParams.id, 10);
 
@@ -74,7 +76,8 @@ export default async function ClientDetailPage({ params }: ClientDetailPageProps
   const publicUrlPath = `/c/${publicToken}`;
 
   // WhatsApp link format: https://wa.me/55...
-  const cleanPhone = clientStats.phone.replace(/\D/g, '');
+  const rawPhone = clientStats.phone || '';
+  const cleanPhone = rawPhone.replace(/\D/g, '');
   const whatsappNumber = cleanPhone.startsWith('55') ? cleanPhone : `55${cleanPhone}`;
   
   const headersList = await headers();
@@ -142,7 +145,7 @@ export default async function ClientDetailPage({ params }: ClientDetailPageProps
                 <div className="flex items-center gap-4 text-xs md:text-sm text-gray-500">
                   <span className="flex items-center gap-1">
                     <IconPhone className="w-3.5 h-3.5 text-gray-400" />
-                    <span>{clientStats.phone}</span>
+                    <span>{clientStats.phone || 'Não informado'}</span>
                   </span>
                   <span>Cliente desde {clientStats.created_at?.split(' ')[0].split('-').reverse().join('/')}</span>
                 </div>

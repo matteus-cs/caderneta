@@ -29,14 +29,24 @@ export function NewClientForm({ action }: NewClientFormProps) {
       </div>
 
       <div>
-        <label htmlFor="phone" className="block text-xs md:text-sm font-medium text-gray-700 mb-1">Telefone / WhatsApp</label>
+        <label htmlFor="phone" className="block text-xs md:text-sm font-medium text-gray-700 mb-1">Telefone / WhatsApp <span className="text-gray-400">(opcional)</span></label>
         <input
           id="phone"
           name="phone"
           type="tel"
-          required
           placeholder="11999998888"
           className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ink-blue)]"
+        />
+      </div>
+
+      <div>
+        <label htmlFor="address" className="block text-xs md:text-sm font-medium text-gray-700 mb-1">Endereço <span className="text-gray-400">(opcional)</span></label>
+        <textarea
+          id="address"
+          name="address"
+          rows={2}
+          placeholder="Rua, número, bairro, cidade..."
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ink-blue)] resize-none"
         />
       </div>
 
@@ -46,6 +56,7 @@ export function NewClientForm({ action }: NewClientFormProps) {
           id="creditLimitCents"
           value={creditLimitCents}
           onChange={setCreditLimitCents}
+          required
           className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ink-blue)]"
         />
       </div>

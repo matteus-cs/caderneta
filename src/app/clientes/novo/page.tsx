@@ -1,13 +1,16 @@
 import React from 'react';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { Metadata } from 'next';
 import { IconArrowLeft } from '@/components/icons';
 import { NewClientForm } from '@/components/new-client-form';
 import { createClientAction } from '@/actions/ledger';
+import { getAdminFromSession } from '@/lib/auth';
 
 export const metadata: Metadata = { title: 'Novo Cliente — Caderneta' };
 
-export default function NewClientPage() {
+export default async function NewClientPage() {
+  if (!await getAdminFromSession()) redirect('/admin/login');
   return (
     <div className="min-h-screen pb-16">
       <header className="border-b-2 border-[var(--notebook-line)] bg-white/50 backdrop-blur-sm sticky top-0 z-10">

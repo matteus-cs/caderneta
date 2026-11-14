@@ -69,9 +69,9 @@ describe('addPurchase', () => {
   });
 
   test('validates description and amount', () => {
-    expect(() => {
-      addPurchase({ clientId, description: '', amountCents: 1000 });
-    }).toThrow('Descrição é obrigatória');
+    // Empty description should default to 'Compra'
+    const purchase = addPurchase({ clientId, description: '', amountCents: 1000 });
+    expect(purchase.description).toBe('Compra');
 
     expect(() => {
       addPurchase({ clientId, description: 'Item', amountCents: 0 });
