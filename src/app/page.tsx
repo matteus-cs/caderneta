@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { getDashboardStats, listClients } from '@/lib/ledger';
 import { formatBRL } from '@/lib/money';
 import { 
@@ -9,15 +10,22 @@ import {
   IconPhone, 
   IconArrowRight, 
   IconShoppingBag, 
-  IconDollarSign 
+  IconDollarSign,
+  IconSettings,
 } from '@/components/icons';
 import { StatusBadgeOverdue, StatusBadgeAboveLimit, StatusBadgeSettled } from '@/components/badges';
+import { getAdminFromSession } from '@/lib/auth';
 
 interface DashboardPageProps {
   searchParams?: Promise<{ q?: string }>;
 }
 
 export default async function DashboardPage({ searchParams }: DashboardPageProps) {
+  const admin = await getAdminFromSession();
+  if (!admin) {
+    redirect('/admin/login');
+  }
+
   const resolvedParams = searchParams ? await searchParams : {};
   const searchQuery = resolvedParams.q || '';
 
@@ -40,6 +48,13 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
           </div>
 
           <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
+            <Link
+              href="/admin/settings"
+              className="inline-flex items-center gap-2 border border-[var(--notebook-line)] bg-white text-[var(--ink-blue)] px-4 py-2 rounded-lg font-medium text-sm hover:bg-blue-50 transition-colors"
+            >
+              <IconSettings className="w-4 h-4" />
+              <span>Configurações</span>
+            </Link>
             <Link
               href="/clientes/novo"
               className="inline-flex items-center gap-2 bg-[var(--ink-blue)] text-white px-4 py-2 rounded-lg font-medium text-sm shadow-sm hover:bg-blue-900 transition-colors"
