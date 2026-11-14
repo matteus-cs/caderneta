@@ -1,8 +1,21 @@
-import React from 'react';
+'use client';
+
+import React, { useState } from 'react';
 import { loginAction } from '@/actions/auth';
-import { IconLock, IconUser, IconEye, IconEyeOff } from '@/components/icons';
+import { IconLock, IconUser } from '@/components/icons';
 
 export default function AdminLoginPage() {
+  const [loginError, setLoginError] = useState<string | null>(null);
+
+  async function handleSubmit(formData: FormData) {
+    setLoginError(null);
+    try {
+      await loginAction(formData);
+    } catch (err) {
+      setLoginError(err instanceof Error ? err.message : 'Erro ao fazer login');
+    }
+  }
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-12">
       <div className="w-full max-w-md">
@@ -15,7 +28,13 @@ export default function AdminLoginPage() {
             <p className="text-gray-500 mt-2">Área administrativa - Faça login para continuar</p>
           </div>
 
-          <form action={loginAction} className="space-y-5">
+          {loginError && (
+            <div className="mb-5 px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
+              {loginError}
+            </div>
+          )}
+
+          <form action={handleSubmit} className="space-y-5">
             <div>
               <label htmlFor="username" className="block text-sm font-medium text-gray-700 mb-1">
                 Usuário
