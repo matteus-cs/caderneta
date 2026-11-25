@@ -16,7 +16,8 @@ import { PurchaseForm } from '@/components/purchase-form';
 import { PaymentForm } from '@/components/payment-form';
 import { ClientHistory } from '@/components/client-history';
 import { EditClientModal } from '@/components/edit-client-modal';
-import { addPurchaseAction, addPaymentAction, updateClientAction } from '@/actions/ledger';
+import { DeleteClientForm } from '@/components/delete-client-form';
+import { addPurchaseAction, addPaymentAction, updateClientAction, deleteClientAction } from '@/actions/ledger';
 import { getAdminFromSession } from '@/lib/auth';
 
 interface ClientDetailPageProps {
@@ -117,6 +118,11 @@ export default async function ClientDetailPage({ params }: ClientDetailPageProps
               <span>WhatsApp</span>
             </a>
             <EditClientModal client={clientStats} action={updateClientAction} />
+            <DeleteClientForm
+              clientId={clientStats.id}
+              clientName={clientStats.name}
+              action={deleteClientAction}
+            />
           </div>
         </div>
       </header>

@@ -45,11 +45,11 @@
 **Descrição:** Adicionar botão de exclusão à tela de cliente, usando confirmação explícita antes do envio e exibindo mensagem retornada quando houver dívida.
 
 **Critérios de aceitação:**
-- [ ] Cancelar a confirmação não envia exclusão.
-- [ ] Confirmar envia a action autenticada.
-- [ ] Saldo devedor bloqueia a ação e mostra orientação para quitar a dívida.
-- [ ] Sucesso retorna à listagem, onde o cliente não aparece mais.
-- [ ] Controles têm nome acessível e feedback de erro anunciado de forma acessível.
+- [x] Cancelar a confirmação não envia exclusão.
+- [x] Confirmar envia a action autenticada.
+- [x] Saldo devedor bloqueia a ação e mostra orientação para quitar a dívida.
+- [x] Sucesso retorna à listagem, onde o cliente não aparece mais.
+- [x] Controles têm nome acessível e feedback de erro anunciado de forma acessível.
 
 **Verificação:** `npm run tsc`, `npm run lint` e conferência manual da tela para cancelamento, bloqueio por saldo e sucesso.
 
