@@ -6,7 +6,8 @@ import {
   createClient as dbCreateClient, 
   updateClient as dbUpdateClient, 
   addPurchase as dbAddPurchase, 
-  addPayment as dbAddPayment 
+  addPayment as dbAddPayment,
+  deleteClientIfSettled as dbDeleteClientIfSettled,
 } from '@/lib/ledger';
 import { validatePhone } from '@/lib/phone';
 import { requireAdmin } from '@/lib/auth';
@@ -87,4 +88,30 @@ export async function addPaymentAction(clientId: number, formData: FormData) {
 
   revalidatePath('/');
   revalidatePath(`/clientes/${clientId}`);
+}
+
+export type DeleteClientActionResult = { error: string } | null;
+
+export async function deleteClientAction(
+  _previousState: DeleteClientActionResult,
+  formData: FormData,
+): Promise<DeleteClientActionResult> {
+  await requireAdmin();
+  const rawClientId = formData.get('clientId');
+  const clientId = typeof rawClientId === 'string' ? Number(rawClientId) : NaN;
+  if (!Number.isSafeInteger(clientId) || clientId <= 0) {
+    return { error: 'Cliente inválido.' };
+  }
+
+  try {
+    await dbDeleteClientIfSettled(clientId);
+  } catch (error) {
+    if (error instanceof Error && (error.message === 'Cliente não encontrado' || error.message.startsWith('Não é possível excluir um cliente com saldo devedor'))) {
+      return { error: error.message };
+    }
+    throw error;
+  }
+
+  revalidatePath('/');
+  redirect('/');
 }

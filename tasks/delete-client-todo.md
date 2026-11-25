@@ -23,9 +23,9 @@
 **Descrição:** Criar action de exclusão que exige administrador, chama a operação de domínio, revalida a listagem e redireciona para `/` após sucesso. Erros esperados devem ser devolvidos em formato que a interface possa exibir.
 
 **Critérios de aceitação:**
-- [ ] Usuário sem sessão administrativa não consegue excluir.
-- [ ] Tentativa bloqueada por saldo devolve mensagem compreensível e não redireciona como sucesso.
-- [ ] Sucesso revalida `/` e retorna à listagem.
+- [x] Usuário sem sessão administrativa não consegue excluir.
+- [x] Tentativa bloqueada por saldo devolve mensagem compreensível e não redireciona como sucesso.
+- [x] Sucesso revalida `/` e retorna à listagem.
 
 **Verificação:** `npm run tsc` e teste focado da action, se o padrão de testes existente permitir isolá-la.
 
