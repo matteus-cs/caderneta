@@ -1,6 +1,6 @@
 import { expect, test, describe, beforeEach } from 'vitest';
 import db, { resetTestDatabase } from './db';
-import { createClient, addPurchase, addPayment, getDashboardStats, listClients } from './ledger';
+import { createClient, addPurchase, addPayment, deleteClientIfSettled, getDashboardStats, listClients } from './ledger';
 
 async function clientId(phone: string) {
   const { rows } = await db.execute({ sql: 'SELECT id FROM clients WHERE phone = ?', args: [phone] });
@@ -24,6 +24,37 @@ describe('ledger operations', () => {
     await expect(addPurchase({ clientId: 9999, description: 'x', amountCents: 100 })).rejects.toThrow('Cliente não encontrado');
     await expect(addPayment({ clientId: id, amountCents: 100 })).rejects.toThrow('Valor do pagamento excede o saldo devedor');
     await expect(addPayment({ clientId: 9999, amountCents: 100 })).rejects.toThrow('Cliente não encontrado');
+  });
+
+  test('deletes clients without purchases and cascades related records', async () => {
+    await deleteClientIfSettled(id);
+    expect(await db.execute({ sql: 'SELECT id FROM clients WHERE id = ?', args: [id] })).toMatchObject({ rows: [] });
+
+    await createClient('Cliente quitado', '222', 10000);
+    const settledId = await clientId('222');
+    const purchase = await addPurchase({ clientId: settledId, description: 'Compra quitada', amountCents: 1000 }) as Record<string, unknown>;
+    const payment = await addPayment({ clientId: settledId, amountCents: 1000 }) as Record<string, unknown>;
+    await deleteClientIfSettled(settledId);
+
+    for (const [table, column, value] of [
+      ['clients', 'id', settledId], ['purchases', 'client_id', settledId], ['payments', 'client_id', settledId],
+      ['payment_allocations', 'payment_id', payment.id], ['payment_allocations', 'purchase_id', purchase.id],
+    ] as const) {
+      const result = await db.execute({ sql: `SELECT * FROM ${table} WHERE ${column} = ?`, args: [value as number] });
+      expect(result.rows).toHaveLength(0);
+    }
+  });
+
+  test('rejects deletion with a remaining debt and for a missing client', async () => {
+    await addPurchase({ clientId: id, description: 'Compra parcialmente paga', amountCents: 1000 });
+    await addPayment({ clientId: id, amountCents: 400 });
+
+    await expect(deleteClientIfSettled(id)).rejects.toThrow('saldo devedor');
+    expect(await db.execute({ sql: 'SELECT id FROM clients WHERE id = ?', args: [id] })).toMatchObject({ rows: [{ id }] });
+    expect(await db.execute({ sql: 'SELECT id FROM purchases WHERE client_id = ?', args: [id] })).toMatchObject({ rows: [{ id: expect.any(Number) }] });
+    expect(await db.execute({ sql: 'SELECT id FROM payments WHERE client_id = ?', args: [id] })).toMatchObject({ rows: [{ id: expect.any(Number) }] });
+
+    await expect(deleteClientIfSettled(9999)).rejects.toThrow('Cliente não encontrado');
   });
 
   test('allocates payments FIFO and calculates dashboard statistics', async () => {

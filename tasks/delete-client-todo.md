@@ -5,10 +5,10 @@
 **Descrição:** Implementar no ledger uma operação que confirme a existência do cliente, calcule o saldo devedor atual e exclua somente quando o saldo for zero. Verificação e exclusão devem ocorrer na mesma transação.
 
 **Critérios de aceitação:**
-- [ ] Cliente com saldo zero é excluído.
-- [ ] Cliente com saldo positivo não é excluído e recebe erro de domínio claro.
-- [ ] Cliente inexistente recebe erro claro; dados relacionados permanecem consistentes.
-- [ ] Testes cobrem cliente sem compras, dívida quitada e dívida parcialmente aberta; a exclusão em cascata não deixa registros órfãos.
+- [x] Cliente com saldo zero é excluído.
+- [x] Cliente com saldo positivo não é excluído e recebe erro de domínio claro.
+- [x] Cliente inexistente recebe erro claro; dados relacionados permanecem consistentes.
+- [x] Testes cobrem cliente sem compras, dívida quitada e dívida parcialmente aberta; a exclusão em cascata não deixa registros órfãos.
 
 **Verificação:** `npx vitest run src/lib/ledger.test.ts`
 

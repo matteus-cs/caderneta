@@ -86,6 +86,32 @@ export async function getClientWithStats(clientId: number): Promise<ClientWithSt
   };
 }
 
+export async function deleteClientIfSettled(clientId: number): Promise<void> {
+  const tx = await db.transaction('write');
+  try {
+    const { rows: clients } = await tx.execute({ sql: 'SELECT id FROM clients WHERE id = ?', args: [clientId] });
+    if (!clients[0]) throw new Error('Cliente não encontrado');
+
+    const { rows: purchases } = await tx.execute({
+      sql: `SELECT p.amount_cents, COALESCE(SUM(pa.amount_cents), 0) AS allocated_cents
+        FROM purchases p LEFT JOIN payment_allocations pa ON p.id = pa.purchase_id
+        WHERE p.client_id = ? GROUP BY p.id`,
+      args: [clientId],
+    });
+    const balanceCents = (purchases as unknown as Array<{ amount_cents: number; allocated_cents: number }>)
+      .reduce((balance, purchase) => balance + Number(purchase.amount_cents) - Number(purchase.allocated_cents), 0);
+    if (balanceCents > 0) throw new Error('Não é possível excluir um cliente com saldo devedor. Quite a dívida antes de excluir.');
+
+    await tx.execute({ sql: 'DELETE FROM clients WHERE id = ?', args: [clientId] });
+    await tx.commit();
+  } catch (error) {
+    await tx.rollback();
+    throw error;
+  } finally {
+    tx.close();
+  }
+}
+
 export async function addPurchase(params: AddPurchaseParams) {
   const { clientId, description, amountCents, limitOverride = false, purchasedOn } = params;
   if (!amountCents || amountCents <= 0) throw new Error('Valor deve ser maior que zero');
