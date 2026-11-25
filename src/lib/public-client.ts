@@ -1,9 +1,9 @@
 import db from './db';
 import { getClientWithStats } from './ledger';
 
-export function getClientByToken(token: string) {
+export async function getClientByToken(token: string) {
   if (!token || typeof token !== 'string') return null;
-  const client = db.prepare('SELECT id FROM clients WHERE public_token = ?').get(token.trim()) as { id: number } | undefined;
-  if (!client) return null;
-  return getClientWithStats(client.id);
+  const { rows } = await db.execute({ sql: 'SELECT id FROM clients WHERE public_token = ?', args: [token.trim()] });
+  if (!rows[0]) return null;
+  return getClientWithStats(Number((rows[0] as unknown as { id: number }).id));
 }

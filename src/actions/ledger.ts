@@ -24,7 +24,7 @@ export async function createClientAction(formData: FormData) {
 
   const phone = validatePhone(rawPhone);
 
-  dbCreateClient(name, phone, creditLimitCents, address || null);
+  await dbCreateClient(name, phone, creditLimitCents, address || null);
   revalidatePath('/');
   redirect('/');
 }
@@ -42,7 +42,7 @@ export async function updateClientAction(clientId: number, formData: FormData) {
 
   const phone = validatePhone(rawPhone);
 
-  dbUpdateClient(clientId, name, phone, creditLimitCents, address || null);
+  await dbUpdateClient(clientId, name, phone, creditLimitCents, address || null);
   revalidatePath('/');
   revalidatePath(`/clientes/${clientId}`);
 }
@@ -58,7 +58,7 @@ export async function addPurchaseAction(clientId: number, formData: FormData) {
     throw new Error('Valor deve ser maior que zero');
   }
 
-  dbAddPurchase({
+  await dbAddPurchase({
     clientId,
     description: description.trim() || 'Compra',
     amountCents,
@@ -79,7 +79,7 @@ export async function addPaymentAction(clientId: number, formData: FormData) {
     throw new Error('Valor deve ser maior que zero');
   }
 
-  dbAddPayment({
+  await dbAddPayment({
     clientId,
     amountCents,
     paidOn,

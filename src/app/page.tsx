@@ -29,8 +29,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   const resolvedParams = searchParams ? await searchParams : {};
   const searchQuery = resolvedParams.q || '';
 
-  const stats = getDashboardStats();
-  const clients = listClients(searchQuery);
+  const [stats, clients] = await Promise.all([getDashboardStats(), listClients(searchQuery)]);
 
   return (
     <div className="min-h-screen pb-16">

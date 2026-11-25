@@ -32,7 +32,7 @@ export default async function PublicClientPage({ params }: PublicClientPageProps
   const resolvedParams = await params;
   const token = resolvedParams.token;
 
-  const clientStats = getClientByToken(token);
+  const clientStats = await getClientByToken(token);
   if (!clientStats) {
     notFound();
   }
@@ -40,12 +40,13 @@ export default async function PublicClientPage({ params }: PublicClientPageProps
   const clientId = clientStats.id;
 
   // Fetch payments with allocations
-  const payments = db.prepare(`
-    SELECT * FROM payments WHERE client_id = ? ORDER BY paid_on DESC, created_at DESC, id DESC
-  `).all(clientId) as unknown as PaymentRow[];
+  const paymentResult = await db.execute({
+    sql: 'SELECT * FROM payments WHERE client_id = ? ORDER BY paid_on DESC, created_at DESC, id DESC', args: [clientId],
+  });
+  const payments = JSON.parse(JSON.stringify(paymentResult.rows)) as PaymentRow[];
 
-  const rawPaymentsWithAllocations = payments.map(py => {
-    const allocations = db.prepare(`
+  const rawPaymentsWithAllocations = await Promise.all(payments.map(async py => {
+    const { rows } = await db.execute({ sql: `
       SELECT 
         pa.purchase_id,
         pa.amount_cents,
@@ -53,7 +54,8 @@ export default async function PublicClientPage({ params }: PublicClientPageProps
       FROM payment_allocations pa
       JOIN purchases p ON pa.purchase_id = p.id
       WHERE pa.payment_id = ?
-    `).all(py.id) as Array<{
+    `, args: [py.id] });
+    const allocations = JSON.parse(JSON.stringify(rows)) as Array<{
       purchase_id: number;
       amount_cents: number;
       purchase_description: string;
@@ -63,7 +65,7 @@ export default async function PublicClientPage({ params }: PublicClientPageProps
       ...py,
       allocations,
     };
-  });
+  }));
   const paymentsWithAllocations: PaymentWithAllocations[] = JSON.parse(
     JSON.stringify(rawPaymentsWithAllocations)
   );

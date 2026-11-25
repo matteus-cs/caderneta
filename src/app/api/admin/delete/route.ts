@@ -22,9 +22,9 @@ export async function DELETE(request: Request) {
   }
   
   try {
-    const result = db.prepare('DELETE FROM admins WHERE id = ?').run(id);
+    const result = await db.execute({ sql: 'DELETE FROM admins WHERE id = ?', args: [id] });
     
-    if (result.changes === 0) {
+    if (result.rowsAffected === 0) {
       return NextResponse.json({ error: 'Administrador não encontrado' }, { status: 404 });
     }
     

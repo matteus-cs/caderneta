@@ -1,322 +1,191 @@
 import db from './db';
 import { getToday, getDueDate, getOverdueDays } from './dates';
 
-export interface AddPurchaseParams {
-  clientId: number;
-  description: string;
-  amountCents: number;
-  limitOverride?: boolean;
-  purchasedOn?: string;
-}
-
-export interface AddPaymentParams {
-  clientId: number;
-  amountCents: number;
-  paidOn?: string;
-}
+export interface AddPurchaseParams { clientId: number; description: string; amountCents: number; limitOverride?: boolean; purchasedOn?: string }
+export interface AddPaymentParams { clientId: number; amountCents: number; paidOn?: string }
 
 function normalizeString(str: string): string {
-  return str
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '');
+  return str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
 
-export function createClient(name: string, phone: string | null | undefined, creditLimitCents: number, address?: string | null) {
-  const insert = db.prepare(
-    'INSERT INTO clients (name, phone, address, credit_limit_cents, public_token) VALUES (?, ?, ?, ?, lower(hex(randomblob(16))))'
-  );
-  return insert.run(name, phone || null, address || null, creditLimitCents);
+function record<T>(row: unknown): T | null {
+  return row ? JSON.parse(JSON.stringify(row)) as T : null;
 }
 
-export function updateClient(id: number, name: string, phone: string | null | undefined, creditLimitCents: number, address?: string | null) {
-  const update = db.prepare(
-    'UPDATE clients SET name = ?, phone = ?, address = ?, credit_limit_cents = ? WHERE id = ?'
-  );
-  return update.run(name, phone || null, address || null, creditLimitCents, id);
+export async function createClient(name: string, phone: string | null | undefined, creditLimitCents: number, address?: string | null) {
+  return db.execute({
+    sql: 'INSERT INTO clients (name, phone, address, credit_limit_cents, public_token) VALUES (?, ?, ?, ?, lower(hex(randomblob(16))))',
+    args: [name, phone || null, address || null, creditLimitCents],
+  });
+}
+
+export async function updateClient(id: number, name: string, phone: string | null | undefined, creditLimitCents: number, address?: string | null) {
+  return db.execute({
+    sql: 'UPDATE clients SET name = ?, phone = ?, address = ?, credit_limit_cents = ? WHERE id = ?',
+    args: [name, phone || null, address || null, creditLimitCents, id],
+  });
 }
 
 interface ClientRecord {
-  id: number;
-  name: string;
-  phone: string | null;
-  address: string | null;
-  credit_limit_cents: number;
-  public_token: string;
-  created_at: string;
+  id: number; name: string; phone: string | null; address: string | null;
+  credit_limit_cents: number; public_token: string; created_at: string;
 }
 
 export interface PurchaseRecord {
-  id: number;
-  client_id: number;
-  description: string;
-  amount_cents: number;
-  purchased_on: string;
-  due_on: string;
-  limit_override: number;
-  created_at: string;
-  allocated_cents: number;
+  id: number; client_id: number; description: string; amount_cents: number;
+  purchased_on: string; due_on: string; limit_override: number; created_at: string; allocated_cents: number;
 }
 
 export interface ClientWithStats extends ClientRecord {
-  balanceCents: number;
-  overdueCents: number;
-  isAboveLimit: boolean;
-  isOverdue: boolean;
-  daysOverdue: number;
-  oldestUnpaidPurchasedOn: string | null;
-  purchases: PurchaseRecord[];
+  balanceCents: number; overdueCents: number; isAboveLimit: boolean; isOverdue: boolean;
+  daysOverdue: number; oldestUnpaidPurchasedOn: string | null; purchases: PurchaseRecord[];
 }
 
-export function getClient(id: number): ClientRecord | null {
-  const row = db.prepare('SELECT * FROM clients WHERE id = ?').get(id);
-  return row ? JSON.parse(JSON.stringify(row)) : null;
+export async function getClient(id: number): Promise<ClientRecord | null> {
+  const { rows } = await db.execute({ sql: 'SELECT * FROM clients WHERE id = ?', args: [id] });
+  return record<ClientRecord>(rows[0]);
 }
 
-export function getClientWithStats(clientId: number): ClientWithStats | null {
-  const client = getClient(clientId);
+export async function getClientWithStats(clientId: number): Promise<ClientWithStats | null> {
+  const client = await getClient(clientId);
   if (!client) return null;
 
   const today = getToday();
-
-  const purchases = db.prepare(`
-    SELECT 
-      p.*,
-      COALESCE(SUM(pa.amount_cents), 0) AS allocated_cents
-    FROM purchases p
-    LEFT JOIN payment_allocations pa ON p.id = pa.purchase_id
-    WHERE p.client_id = ?
-    GROUP BY p.id
-    ORDER BY p.purchased_on ASC, p.created_at ASC, p.id ASC
-  `).all(clientId) as unknown as PurchaseRecord[];
+  const { rows } = await db.execute({
+    sql: `SELECT p.*, COALESCE(SUM(pa.amount_cents), 0) AS allocated_cents
+      FROM purchases p LEFT JOIN payment_allocations pa ON p.id = pa.purchase_id
+      WHERE p.client_id = ? GROUP BY p.id ORDER BY p.purchased_on ASC, p.created_at ASC, p.id ASC`,
+    args: [clientId],
+  });
+  const purchases = JSON.parse(JSON.stringify(rows)) as unknown as PurchaseRecord[];
 
   let balanceCents = 0;
   let overdueCents = 0;
   let oldestUnpaidPurchasedOn: string | null = null;
   let oldestOverdueDueOn: string | null = null;
-
-  for (const p of purchases) {
-    const remaining = p.amount_cents - p.allocated_cents;
-    if (remaining > 0) {
-      balanceCents += remaining;
-      if (!oldestUnpaidPurchasedOn) {
-        oldestUnpaidPurchasedOn = p.purchased_on;
-      }
-      if (p.due_on < today) {
-        overdueCents += remaining;
-        if (!oldestOverdueDueOn || p.due_on < oldestOverdueDueOn) {
-          oldestOverdueDueOn = p.due_on;
-        }
-      }
-    }
-  }
-
-  const clientRecord = client as { credit_limit_cents: number };
-  const isAboveLimit = balanceCents > clientRecord.credit_limit_cents;
-  const isOverdue = overdueCents > 0;
-  const daysOverdue = oldestOverdueDueOn ? getOverdueDays(oldestOverdueDueOn, today) : 0;
-
-  return JSON.parse(JSON.stringify({
-    ...client,
-    balanceCents,
-    overdueCents,
-    isAboveLimit,
-    isOverdue,
-    daysOverdue,
-    oldestUnpaidPurchasedOn,
-    purchases,
-  })) as ClientWithStats;
-}
-
-export function addPurchase(params: AddPurchaseParams) {
-  const { clientId, description, amountCents, limitOverride = false, purchasedOn } = params;
-
-  if (!amountCents || amountCents <= 0) {
-    throw new Error('Valor deve ser maior que zero');
-  }
-
-  const finalDescription = description?.trim() || 'Compra';
-
-  db.exec('BEGIN IMMEDIATE');
-  try {
-    const client = db.prepare('SELECT credit_limit_cents FROM clients WHERE id = ?').get(clientId) as { credit_limit_cents: number } | undefined;
-
-    if (!client) {
-      throw new Error('Cliente não encontrado');
-    }
-
-    const purchasesRow = db.prepare('SELECT COALESCE(SUM(amount_cents), 0) AS total FROM purchases WHERE client_id = ?').get(clientId) as { total: number };
-    const paymentsRow = db.prepare('SELECT COALESCE(SUM(amount_cents), 0) AS total FROM payments WHERE client_id = ?').get(clientId) as { total: number };
-
-    const currentBalance = purchasesRow.total - paymentsRow.total;
-
-    if (currentBalance + amountCents > client.credit_limit_cents && !limitOverride) {
-      throw new Error('Limite de crédito excedido');
-    }
-
-    const pDate = purchasedOn || getToday();
-    const dDate = getDueDate(pDate);
-    const overrideVal = limitOverride ? 1 : 0;
-
-    const result = db.prepare(
-      'INSERT INTO purchases (client_id, description, amount_cents, purchased_on, due_on, limit_override) VALUES (?, ?, ?, ?, ?, ?)'
-    ).run(clientId, finalDescription, amountCents, pDate, dDate, overrideVal);
-
-    const purchase = db.prepare('SELECT * FROM purchases WHERE id = ?').get(result.lastInsertRowid);
-    db.exec('COMMIT');
-
-    return JSON.parse(JSON.stringify(purchase)) as {
-      id: number;
-      client_id: number;
-      description: string;
-      amount_cents: number;
-      purchased_on: string;
-      due_on: string;
-      limit_override: number;
-      created_at: string;
-    };
-  } catch (error) {
-    db.exec('ROLLBACK');
-    throw error;
-  }
-}
-
-export function addPayment(params: AddPaymentParams) {
-  const { clientId, amountCents, paidOn } = params;
-
-  if (!amountCents || amountCents <= 0) {
-    throw new Error('Valor deve ser maior que zero');
-  }
-
-  db.exec('BEGIN IMMEDIATE');
-  try {
-    const client = db.prepare('SELECT id FROM clients WHERE id = ?').get(clientId);
-
-    if (!client) {
-      throw new Error('Cliente não encontrado');
-    }
-
-    const purchasesRow = db.prepare('SELECT COALESCE(SUM(amount_cents), 0) AS total FROM purchases WHERE client_id = ?').get(clientId) as { total: number };
-    const paymentsRow = db.prepare('SELECT COALESCE(SUM(amount_cents), 0) AS total FROM payments WHERE client_id = ?').get(clientId) as { total: number };
-
-    const currentBalance = purchasesRow.total - paymentsRow.total;
-
-    if (amountCents > currentBalance) {
-      throw new Error('Valor do pagamento excede o saldo devedor');
-    }
-
-    const pDate = paidOn || getToday();
-
-    const paymentResult = db.prepare(
-      'INSERT INTO payments (client_id, amount_cents, paid_on) VALUES (?, ?, ?)'
-    ).run(clientId, amountCents, pDate);
-
-    const paymentId = Number(paymentResult.lastInsertRowid);
-
-    const openPurchases = db.prepare(`
-      SELECT 
-        p.id,
-        p.amount_cents,
-        COALESCE(SUM(pa.amount_cents), 0) AS total_allocated
-      FROM purchases p
-      LEFT JOIN payment_allocations pa ON p.id = pa.purchase_id
-      WHERE p.client_id = ?
-      GROUP BY p.id
-      HAVING p.amount_cents > total_allocated
-      ORDER BY p.purchased_on ASC, p.created_at ASC, p.id ASC
-    `).all(clientId) as Array<{
-      id: number;
-      amount_cents: number;
-      total_allocated: number;
-    }>;
-
-    let remainingPayment = amountCents;
-
-    for (const pur of openPurchases) {
-      if (remainingPayment <= 0) break;
-      const remainingPurchase = pur.amount_cents - pur.total_allocated;
-      const allocAmount = Math.min(remainingPayment, remainingPurchase);
-
-      db.prepare(
-        'INSERT INTO payment_allocations (payment_id, purchase_id, amount_cents) VALUES (?, ?, ?)'
-      ).run(paymentId, pur.id, allocAmount);
-
-      remainingPayment -= allocAmount;
-    }
-
-    const payment = db.prepare('SELECT * FROM payments WHERE id = ?').get(paymentId);
-    db.exec('COMMIT');
-
-    return JSON.parse(JSON.stringify(payment)) as {
-      id: number;
-      client_id: number;
-      amount_cents: number;
-      paid_on: string;
-      created_at: string;
-    };
-  } catch (error) {
-    db.exec('ROLLBACK');
-    throw error;
-  }
-}
-
-export function getDashboardStats() {
-  const clients = db.prepare('SELECT id FROM clients').all() as Array<{ id: number }>;
-  let totalDebtCents = 0;
-  let totalOverdueCents = 0;
-  let overdueClientsCount = 0;
-
-  for (const c of clients) {
-    const stats = getClientWithStats(c.id);
-    if (stats) {
-      totalDebtCents += stats.balanceCents;
-      if (stats.overdueCents > 0) {
-        totalOverdueCents += stats.overdueCents;
-        overdueClientsCount += 1;
-      }
+  for (const purchase of purchases) {
+    const remaining = purchase.amount_cents - purchase.allocated_cents;
+    if (remaining <= 0) continue;
+    balanceCents += remaining;
+    oldestUnpaidPurchasedOn ??= purchase.purchased_on;
+    if (purchase.due_on < today) {
+      overdueCents += remaining;
+      if (!oldestOverdueDueOn || purchase.due_on < oldestOverdueDueOn) oldestOverdueDueOn = purchase.due_on;
     }
   }
 
   return {
-    totalDebtCents,
-    totalOverdueCents,
-    overdueClientsCount,
+    ...client,
+    balanceCents,
+    overdueCents,
+    isAboveLimit: balanceCents > client.credit_limit_cents,
+    isOverdue: overdueCents > 0,
+    daysOverdue: oldestOverdueDueOn ? getOverdueDays(oldestOverdueDueOn, today) : 0,
+    oldestUnpaidPurchasedOn,
+    purchases,
   };
 }
 
-export function listClients(search?: string) {
-  const clients = db.prepare('SELECT id FROM clients').all() as Array<{ id: number }>;
-  const clientStats = clients
-    .map(c => getClientWithStats(c.id))
-    .filter((c): c is ClientWithStats => c !== null);
+export async function addPurchase(params: AddPurchaseParams) {
+  const { clientId, description, amountCents, limitOverride = false, purchasedOn } = params;
+  if (!amountCents || amountCents <= 0) throw new Error('Valor deve ser maior que zero');
+  const finalDescription = description?.trim() || 'Compra';
+  const tx = await db.transaction('write');
+  try {
+    const { rows: clients } = await tx.execute({ sql: 'SELECT credit_limit_cents FROM clients WHERE id = ?', args: [clientId] });
+    const client = clients[0] as unknown as { credit_limit_cents: number } | undefined;
+    if (!client) throw new Error('Cliente não encontrado');
 
-  let filtered = clientStats;
-  if (search && search.trim()) {
-    const q = normalizeString(search.trim());
-    filtered = clientStats.filter(c => {
-      const normName = normalizeString(c.name);
-      const normPhone = c.phone ? normalizeString(c.phone) : '';
-      return normName.includes(q) || normPhone.includes(q);
+    const { rows: purchases } = await tx.execute({ sql: 'SELECT COALESCE(SUM(amount_cents), 0) AS total FROM purchases WHERE client_id = ?', args: [clientId] });
+    const { rows: payments } = await tx.execute({ sql: 'SELECT COALESCE(SUM(amount_cents), 0) AS total FROM payments WHERE client_id = ?', args: [clientId] });
+    const currentBalance = Number((purchases[0] as unknown as { total: number }).total) - Number((payments[0] as unknown as { total: number }).total);
+    if (currentBalance + amountCents > Number(client.credit_limit_cents) && !limitOverride) throw new Error('Limite de crédito excedido');
+
+    const pDate = purchasedOn || getToday();
+    const { lastInsertRowid } = await tx.execute({
+      sql: 'INSERT INTO purchases (client_id, description, amount_cents, purchased_on, due_on, limit_override) VALUES (?, ?, ?, ?, ?, ?)',
+      args: [clientId, finalDescription, amountCents, pDate, getDueDate(pDate), limitOverride ? 1 : 0],
     });
+    const { rows } = await tx.execute({ sql: 'SELECT * FROM purchases WHERE id = ?', args: [Number(lastInsertRowid)] });
+    await tx.commit();
+    return record(rows[0]);
+  } catch (error) {
+    await tx.rollback();
+    throw error;
+  } finally {
+    tx.close();
   }
+}
 
-  filtered.sort((a, b) => {
+export async function addPayment(params: AddPaymentParams) {
+  const { clientId, amountCents, paidOn } = params;
+  if (!amountCents || amountCents <= 0) throw new Error('Valor deve ser maior que zero');
+  const tx = await db.transaction('write');
+  try {
+    const { rows: clients } = await tx.execute({ sql: 'SELECT id FROM clients WHERE id = ?', args: [clientId] });
+    if (!clients[0]) throw new Error('Cliente não encontrado');
+    const { rows: purchases } = await tx.execute({ sql: 'SELECT COALESCE(SUM(amount_cents), 0) AS total FROM purchases WHERE client_id = ?', args: [clientId] });
+    const { rows: payments } = await tx.execute({ sql: 'SELECT COALESCE(SUM(amount_cents), 0) AS total FROM payments WHERE client_id = ?', args: [clientId] });
+    const currentBalance = Number((purchases[0] as unknown as { total: number }).total) - Number((payments[0] as unknown as { total: number }).total);
+    if (amountCents > currentBalance) throw new Error('Valor do pagamento excede o saldo devedor');
+
+    const paymentResult = await tx.execute({ sql: 'INSERT INTO payments (client_id, amount_cents, paid_on) VALUES (?, ?, ?)', args: [clientId, amountCents, paidOn || getToday()] });
+    const paymentId = Number(paymentResult.lastInsertRowid);
+    const { rows: openPurchases } = await tx.execute({
+      sql: `SELECT p.id, p.amount_cents, COALESCE(SUM(pa.amount_cents), 0) AS total_allocated
+        FROM purchases p LEFT JOIN payment_allocations pa ON p.id = pa.purchase_id
+        WHERE p.client_id = ? GROUP BY p.id HAVING p.amount_cents > total_allocated
+        ORDER BY p.purchased_on ASC, p.created_at ASC, p.id ASC`,
+      args: [clientId],
+    });
+    let remainingPayment = amountCents;
+    for (const purchase of openPurchases as unknown as Array<{ id: number; amount_cents: number; total_allocated: number }>) {
+      if (remainingPayment <= 0) break;
+      const allocation = Math.min(remainingPayment, Number(purchase.amount_cents) - Number(purchase.total_allocated));
+      await tx.execute({ sql: 'INSERT INTO payment_allocations (payment_id, purchase_id, amount_cents) VALUES (?, ?, ?)', args: [paymentId, purchase.id, allocation] });
+      remainingPayment -= allocation;
+    }
+    const { rows } = await tx.execute({ sql: 'SELECT * FROM payments WHERE id = ?', args: [paymentId] });
+    await tx.commit();
+    return record(rows[0]);
+  } catch (error) {
+    await tx.rollback();
+    throw error;
+  } finally {
+    tx.close();
+  }
+}
+
+export async function getDashboardStats() {
+  const { rows } = await db.execute('SELECT id FROM clients');
+  let totalDebtCents = 0;
+  let totalOverdueCents = 0;
+  let overdueClientsCount = 0;
+  for (const client of rows as unknown as Array<{ id: number }>) {
+    const stats = await getClientWithStats(client.id);
+    if (!stats) continue;
+    totalDebtCents += stats.balanceCents;
+    if (stats.overdueCents > 0) { totalOverdueCents += stats.overdueCents; overdueClientsCount += 1; }
+  }
+  return { totalDebtCents, totalOverdueCents, overdueClientsCount };
+}
+
+export async function listClients(search?: string) {
+  const { rows } = await db.execute('SELECT id FROM clients');
+  const clientStats = (await Promise.all((rows as unknown as Array<{ id: number }>).map((client) => getClientWithStats(client.id))))
+    .filter((client): client is ClientWithStats => client !== null);
+  let filtered = clientStats;
+  if (search?.trim()) {
+    const query = normalizeString(search.trim());
+    filtered = clientStats.filter((client) => normalizeString(client.name).includes(query) || normalizeString(client.phone || '').includes(query));
+  }
+  return filtered.sort((a, b) => {
     const aHasDebt = a.balanceCents > 0;
     const bHasDebt = b.balanceCents > 0;
-
-    if (aHasDebt && !bHasDebt) return -1;
-    if (!aHasDebt && bHasDebt) return 1;
-
-    if (aHasDebt && bHasDebt) {
-      if (a.oldestUnpaidPurchasedOn && b.oldestUnpaidPurchasedOn) {
-        if (a.oldestUnpaidPurchasedOn !== b.oldestUnpaidPurchasedOn) {
-          return a.oldestUnpaidPurchasedOn.localeCompare(b.oldestUnpaidPurchasedOn);
-        }
-      }
+    if (aHasDebt !== bHasDebt) return aHasDebt ? -1 : 1;
+    if (aHasDebt && bHasDebt && a.oldestUnpaidPurchasedOn && b.oldestUnpaidPurchasedOn && a.oldestUnpaidPurchasedOn !== b.oldestUnpaidPurchasedOn) {
+      return a.oldestUnpaidPurchasedOn.localeCompare(b.oldestUnpaidPurchasedOn);
     }
-
     return a.name.localeCompare(b.name, 'pt-BR');
   });
-
-  return filtered;
 }

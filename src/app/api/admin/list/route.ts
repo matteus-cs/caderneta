@@ -8,6 +8,6 @@ export async function GET() {
     return NextResponse.json({ error: 'Não autorizado' }, { status: 401 });
   }
   
-  const admins = listAdmins();
+  const admins = await listAdmins();
   return NextResponse.json(admins);
 }

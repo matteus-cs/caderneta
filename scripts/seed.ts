@@ -1,27 +1,31 @@
 import { createClient } from '../src/lib/ledger';
-import { createAdmin } from '../src/lib/auth';
+import { createAdmin, getAdminByUsername } from '../src/lib/auth';
+import { initializeDatabase } from '../src/lib/db';
 
-console.log('Seeding data...');
+async function seed() {
+  console.log('Seeding data...');
 
-try {
-  // Create default admin if not exists
-  const defaultAdminUsername = 'admin';
-  const defaultAdminPassword = 'admin123';
-  
-  // We can't easily check if admin exists without importing db directly
-  // For now, just try to create (will fail if exists)
   try {
-    createAdmin(defaultAdminUsername, defaultAdminPassword);
-    console.log('Default admin created successfully.');
-  } catch {
-    console.log('Default admin already exists or could not be created.');
-  }
+    await initializeDatabase();
 
-  // Seed clients - phone is now optional
-  createClient('João Silva', '11999999999', 50000);
-  createClient('Maria Souza', '11888888888', 100000);
-  createClient('Carlos Santos', '', 25000); // client without phone
-  console.log('Clients seeded successfully.');
-} catch (e) {
-  console.error('Failed to seed data:', e);
+    const defaultAdminUsername = 'admin';
+    const defaultAdminPassword = 'admin123';
+
+    if (await getAdminByUsername(defaultAdminUsername)) {
+      console.log('Default admin already exists.');
+    } else {
+      await createAdmin(defaultAdminUsername, defaultAdminPassword);
+      console.log('Default admin created successfully.');
+    }
+
+    await createClient('João Silva', '11999999999', 50000);
+    await createClient('Maria Souza', '11888888888', 100000);
+    await createClient('Carlos Santos', '', 25000);
+    console.log('Clients seeded successfully.');
+  } catch (error) {
+    console.error('Failed to seed data:', error);
+    process.exitCode = 1;
+  }
 }
+
+void seed();

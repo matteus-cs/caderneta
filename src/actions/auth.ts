@@ -12,7 +12,7 @@ export async function loginAction(formData: FormData) {
     throw new Error('Usuário e senha são obrigatórios');
   }
 
-  const admin = authenticateAdmin(username, password);
+  const admin = await authenticateAdmin(username, password);
   
   if (!admin) {
     throw new Error('Credenciais inválidas');
@@ -41,12 +41,12 @@ export async function createAdminAction(formData: FormData) {
   }
 
   // Check if admin already exists
-  const existing = getAdminByUsername(username);
+  const existing = await getAdminByUsername(username);
   if (existing) {
     throw new Error('Administrador já existe');
   }
 
-  createAdmin(username, password);
+  await createAdmin(username, password);
   
   revalidatePath('/admin');
   revalidatePath('/admin/settings');
@@ -74,10 +74,10 @@ export async function changePasswordAction(formData: FormData) {
     throw new Error('Não autenticado');
   }
 
-  const adminRecord = getAdminByUsername(admin.username);
+  const adminRecord = await getAdminByUsername(admin.username);
   if (!adminRecord || !verifyPassword(currentPassword, adminRecord.password_hash)) {
     throw new Error('Senha atual incorreta');
   }
 
-  updateAdminPassword(admin.id, newPassword);
+  await updateAdminPassword(admin.id, newPassword);
 }

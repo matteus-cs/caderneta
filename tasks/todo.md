@@ -1,13 +1,21 @@
-# Tarefas: Caderneta v2 — Admins, Endereço, Telefone Opcional e Descrição Opcional
+# Turso database readiness
 
-## Tarefa 1: Atualizar Schema SQL e Banco de Dados (`src/lib/schema.sql`, `src/lib/db.ts`) [CONCLUÍDA]
+## Foundation
 
-## Tarefa 2: Implementar Módulo de Autenticação e Hashing (`src/lib/auth.ts`, `scripts/seed.ts`) [CONCLUÍDA]
+- [x] Add `@libsql/client` and configure a server-side Turso client with local SQLite fallback.
+- [x] Add explicit, repeatable schema initialization command (`npm run db:init`).
+- [x] Add credential-free SQLite test database setup and migration coverage.
 
-## Tarefa 3: Atualizar Domínio de Clientes (Telefone Opcional e Endereço) (`src/lib/ledger.ts`, Componentes UI) [CONCLUÍDA]
+## Application data flows
 
-## Tarefa 4: Atualizar Domínio de Vendas (Descrição Opcional) (`src/lib/ledger.ts`, `purchase-form.tsx`) [CONCLUÍDA]
+- [x] Convert ledger reads, writes, and transaction boundaries to async libSQL operations.
+- [x] Convert authentication/admin database operations to async.
+- [x] Await database access in server actions, pages, and route handlers.
+- [x] Migrate domain tests to asynchronous local libSQL behavior.
 
-## Tarefa 5: Desenvolver Rotas e Telas de Administração (Login, Gerenciamento) [CONCLUÍDA]
+## Validation and handoff
 
-## Tarefa 6: Testes, Validação e Build (`npm test`, `npx tsc --noEmit`, `npm run build`) [CONCLUÍDA]
+- [x] Document local setup, Turso environment variables, Vercel configuration, and non-production smoke check.
+- [x] Run tests, typecheck, and lint.
+- [ ] Complete a Turso smoke check with a disposable non-production database and credentials.
+- [ ] Complete production build after resolving the local Next.js compiler failure.
