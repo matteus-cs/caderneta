@@ -3,6 +3,7 @@
 import React, { useActionState } from 'react';
 import { loginAction } from '@/actions/auth';
 import { IconLock, IconUser } from '@/components/icons';
+import { PasswordInput } from '@/components/password-input';
 
 export default function AdminLoginPage() {
   const [state, formAction, isPending] = useActionState(loginAction, null);
@@ -53,10 +54,9 @@ export default function AdminLoginPage() {
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
                   <IconLock className="w-5 h-5" />
                 </div>
-                <input
+                <PasswordInput
                   id="password"
                   name="password"
-                  type="password"
                   required
                   placeholder="••••••••"
                   className="block w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[var(--ink-blue)] focus:border-transparent text-sm"

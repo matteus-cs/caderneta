@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { createAdminAction, changePasswordAction } from '@/actions/auth';
-import { IconUserPlus, IconLock, IconTrash2, IconEye, IconEyeOff } from '@/components/icons';
+import { IconUserPlus, IconLock, IconTrash2 } from '@/components/icons';
+import { PasswordInput } from '@/components/password-input';
 
 interface AdminItem {
   id: number;
@@ -127,10 +128,9 @@ export default function AdminSettingsPage() {
             <label htmlFor="currentPassword" className="block text-sm font-medium text-gray-700 mb-1">
               Senha Atual
             </label>
-            <input
+            <PasswordInput
               id="currentPassword"
               name="currentPassword"
-              type="password"
               required
               autoComplete="current-password"
               className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ink-blue)] focus:border-transparent"
@@ -141,10 +141,9 @@ export default function AdminSettingsPage() {
             <label htmlFor="newPassword" className="block text-sm font-medium text-gray-700 mb-1">
               Nova Senha
             </label>
-            <input
+            <PasswordInput
               id="newPassword"
               name="newPassword"
-              type="password"
               required
               autoComplete="new-password"
               minLength={6}
@@ -156,10 +155,9 @@ export default function AdminSettingsPage() {
             <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-1">
               Confirmar Nova Senha
             </label>
-            <input
+            <PasswordInput
               id="confirmPassword"
               name="confirmPassword"
-              type="password"
               required
               autoComplete="new-password"
               className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ink-blue)] focus:border-transparent"
@@ -264,10 +262,9 @@ export default function AdminSettingsPage() {
                 <label htmlFor="createPassword" className="block text-sm font-medium text-gray-700 mb-1">
                   Senha
                 </label>
-                <input
+                <PasswordInput
                   id="createPassword"
                   name="password"
-                  type="password"
                   required
                   minLength={6}
                   autoComplete="new-password"
@@ -313,10 +310,9 @@ export default function AdminSettingsPage() {
                 <label htmlFor="modalCurrentPassword" className="block text-sm font-medium text-gray-700 mb-1">
                   Senha Atual
                 </label>
-                <input
+                <PasswordInput
                   id="modalCurrentPassword"
                   name="currentPassword"
-                  type="password"
                   required
                   autoComplete="current-password"
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ink-blue)] focus:border-transparent"
@@ -327,10 +323,9 @@ export default function AdminSettingsPage() {
                 <label htmlFor="modalNewPassword" className="block text-sm font-medium text-gray-700 mb-1">
                   Nova Senha
                 </label>
-                <input
+                <PasswordInput
                   id="modalNewPassword"
                   name="newPassword"
-                  type="password"
                   required
                   minLength={6}
                   autoComplete="new-password"
@@ -342,10 +337,9 @@ export default function AdminSettingsPage() {
                 <label htmlFor="modalConfirmPassword" className="block text-sm font-medium text-gray-700 mb-1">
                   Confirmar Nova Senha
                 </label>
-                <input
+                <PasswordInput
                   id="modalConfirmPassword"
                   name="confirmPassword"
-                  type="password"
                   required
                   autoComplete="new-password"
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ink-blue)] focus:border-transparent"
