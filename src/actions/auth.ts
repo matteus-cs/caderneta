@@ -4,18 +4,20 @@ import { redirect } from 'next/navigation';
 import { authenticateAdmin, createAdminSession, clearAdminSession, getAdminFromSession, getAdminByUsername, verifyPassword, updateAdminPassword, createAdmin, requireAdmin } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
 
-export async function loginAction(formData: FormData) {
-  const username = formData.get('username') as string;
-  const password = formData.get('password') as string;
+export type LoginActionState = { error: string } | null;
 
-  if (!username || !password) {
-    throw new Error('Usuário e senha são obrigatórios');
+export async function loginAction(_previousState: LoginActionState, formData: FormData): Promise<LoginActionState> {
+  const username = formData.get('username');
+  const password = formData.get('password');
+
+  if (typeof username !== 'string' || !username || typeof password !== 'string' || !password) {
+    return { error: 'Usuário e senha são obrigatórios' };
   }
 
   const admin = await authenticateAdmin(username, password);
   
   if (!admin) {
-    throw new Error('Credenciais inválidas');
+    return { error: 'Credenciais inválidas' };
   }
 
   await createAdminSession(admin.id);

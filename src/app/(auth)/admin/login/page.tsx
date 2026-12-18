@@ -1,20 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useActionState } from 'react';
 import { loginAction } from '@/actions/auth';
 import { IconLock, IconUser } from '@/components/icons';
 
 export default function AdminLoginPage() {
-  const [loginError, setLoginError] = useState<string | null>(null);
-
-  async function handleSubmit(formData: FormData) {
-    setLoginError(null);
-    try {
-      await loginAction(formData);
-    } catch (err) {
-      setLoginError(err instanceof Error ? err.message : 'Erro ao fazer login');
-    }
-  }
+  const [state, formAction, isPending] = useActionState(loginAction, null);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4 py-12">
@@ -28,13 +19,13 @@ export default function AdminLoginPage() {
             <p className="text-gray-500 mt-2">Área administrativa - Faça login para continuar</p>
           </div>
 
-          {loginError && (
+          {state?.error && (
             <div className="mb-5 px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
-              {loginError}
+              {state.error}
             </div>
           )}
 
-          <form action={handleSubmit} className="space-y-5">
+          <form action={formAction} className="space-y-5">
             <div>
               <label htmlFor="username" className="block text-sm font-medium text-gray-700 mb-1">
                 Usuário
@@ -75,9 +66,10 @@ export default function AdminLoginPage() {
 
             <button
               type="submit"
+              disabled={isPending}
               className="w-full flex items-center justify-center py-3 px-4 rounded-xl text-white bg-[var(--ink-blue)] hover:bg-blue-900 font-medium text-sm transition-colors shadow-lg shadow-blue-900/10"
             >
-              Entrar
+              {isPending ? 'Entrando…' : 'Entrar'}
             </button>
           </form>
         </div>
